@@ -16,6 +16,7 @@ let realFeed = false;
 let fallbackTimer = null;
 let digitHistory = [];
 let lastDigitValue = 0;
+let derivAuthorized = false;
 
 function money(n, cur) {
   return Number(n).toLocaleString(undefined,{maximumFractionDigits:2}) + " " + (cur || "KES");
@@ -102,6 +103,7 @@ function logout() {
   localStorage.removeItem("derivAccount");
   liveBalance = 0;
   mode = "DEMO";
+  derivAuthorized = false;
   updateBalance();
   updateAuthUI();
   showPage("login");
@@ -139,6 +141,7 @@ function setMode(m) {
   }
   mode = m;
   updateBalance();
+  if (m === "LIVE") connectWS();
 }
 function connectDeriv() {
   if (typeof connectWithDerivOAuth === "function") {
@@ -157,6 +160,7 @@ function disconnectDeriv() {
   localStorage.removeItem("derivAccount");
   liveBalance = 0;
   mode = "DEMO";
+  derivAuthorized = false;
   updateBalance();
   updateAuthUI();
   if (!isLoggedIn()) showPage("login");
@@ -275,12 +279,13 @@ function startFallback() {
 function connectWS() {
   try {
     if (ws) ws.close();
+    derivAuthorized = false;
     const appId = DERIV_APP_ID || "1089";
     ws = new WebSocket("wss://ws.derivws.com/websockets/v3?app_id=" + appId);
     ws.onopen = () => {
       ws.send(JSON.stringify({ticks: volatility, subscribe: 1}));
       const token = getDerivToken();
-      if (token && DERIV_APP_ID) ws.send(JSON.stringify({authorize: token}));
+      if (token) ws.send(JSON.stringify({authorize: token}));
     };
     ws.onmessage = (e) => {
       const data = JSON.parse(e.data);
@@ -288,14 +293,24 @@ function connectWS() {
         realFeed = true;
         onPrice(data.tick.quote);
       }
-      if (data.msg_type === "authorize" && data.authorize) {
-        liveBalance = Number(data.authorize.balance);
-        liveCurrency = data.authorize.currency || "KES";
-        document.getElementById("derivStatus").textContent =
-          "Connected: " + data.authorize.loginid + " | " + money(liveBalance, liveCurrency);
-        document.getElementById("liveHint").textContent = "Connected to Deriv";
-        ws.send(JSON.stringify({balance: 1, subscribe: 1}));
-        updateBalance();
+      if (data.msg_type === "authorize") {
+        if (data.error) {
+          derivAuthorized = false;
+          document.getElementById("derivStatus").textContent =
+            "Deriv connected, but live authorization failed: " + data.error.message;
+          document.getElementById("liveHint").textContent = "Live authorization failed";
+          return;
+        }
+        if (data.authorize) {
+          derivAuthorized = true;
+          liveBalance = Number(data.authorize.balance);
+          liveCurrency = data.authorize.currency || "KES";
+          document.getElementById("derivStatus").textContent =
+            "Connected: " + data.authorize.loginid + " | " + money(liveBalance, liveCurrency);
+          document.getElementById("liveHint").textContent = "Connected to Deriv";
+          ws.send(JSON.stringify({balance: 1, subscribe: 1}));
+          updateBalance();
+        }
       }
       if (data.msg_type === "balance" && data.balance) {
         liveBalance = Number(data.balance.balance);
@@ -314,7 +329,10 @@ function connectWS() {
       }
     };
     ws.onerror = () => startFallback();
-    ws.onclose = () => { if (!realFeed) startFallback(); };
+    ws.onclose = () => {
+      derivAuthorized = false;
+      if (!realFeed) startFallback();
+    };
   } catch (err) {
     startFallback();
   }
@@ -401,8 +419,13 @@ function placeTrade(type, botStake = null, botBarrier = null) {
   if (stake < 10) { alert("Minimum stake is 10"); return false; }
 
   if (mode === "LIVE") {
-    if (!getDerivToken() || !ws || ws.readyState !== 1) {
-      alert("Live is not connected yet. Host the app and add your Deriv App ID first.");
+    if (!getDerivToken()) {
+      alert("Connect your Deriv account first to use Live.");
+      return false;
+    }
+    if (!ws || ws.readyState !== 1 || !derivAuthorized) {
+      connectWS();
+      alert("Connecting to your Deriv live account. Wait a few seconds, check Settings for your balance, then try again.");
       return false;
     }
     document.getElementById("tradeResult").textContent = "Placing LIVE " + type + " " + barrier + " on Deriv...";
