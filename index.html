@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOKYEE TRADES</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="logged-out">
+<header>
+  <div class="brand-box">
+    <div class="logo">NOKYEE <span>TRADES</span></div>
+    <div class="account-box" id="accountBox">
+      <div class="mode-switch">
+        <button id="demoBtn" class="active" onclick="setMode('DEMO')">Demo</button>
+        <button id="liveBtn" onclick="setMode('LIVE')">Live</button>
+      </div>
+      <div class="balance-box">
+        <small id="modeLabel">DEMO</small>
+        <strong id="headerBalance">100,000 KES</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="header-right" id="headerRight">
+    <button class="connect-btn" onclick="connectDeriv()">Connect with Deriv</button>
+    <nav>
+      <button class="nav-btn" data-page="dashboard" onclick="showPage('dashboard')">Dashboard</button>
+      <button class="nav-btn" data-page="trading" onclick="showPage('trading')">Trading</button>
+      <button class="nav-btn" data-page="bot" onclick="showPage('bot')">Bot</button>
+      <button class="nav-btn" data-page="settings" onclick="showPage('settings')">Settings</button>
+      <button class="nav-btn" id="authBtn" onclick="authButton()">Login</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section id="page-login" class="page active">
+  <div class="auth-wrap">
+    <div class="card auth-card">
+      <h2>Welcome back</h2>
+      <p class="muted">Login to NOKYEE TRADES</p>
+      <label>Email</label>
+      <input id="loginEmail" type="email" placeholder="you@example.com">
+      <label>Password</label>
+      <input id="loginPassword" type="password" placeholder="Your password">
+      <button class="green-btn big-btn" onclick="login()">Login</button>
+      <button class="connect-btn big-btn" onclick="connectDeriv()">Login with Deriv</button>
+      <p class="muted center">No account? <a href="#" onclick="showPage('register');return false;">Sign up</a></p>
+      <p id="loginMsg" class="muted center"></p>
+    </div>
+  </div>
+</section>
+
+<section id="page-register" class="page">
+  <div class="auth-wrap">
+    <div class="card auth-card">
+      <h2>Create account</h2>
+      <p class="muted">Join NOKYEE TRADES</p>
+      <label>Full Name</label>
+      <input id="regName" type="text" placeholder="Your name">
+      <label>Email</label>
+      <input id="regEmail" type="email" placeholder="you@example.com">
+      <label>Password</label>
+      <input id="regPassword" type="password" placeholder="Create password">
+      <button class="green-btn big-btn" onclick="register()">Sign Up</button>
+      <button class="connect-btn big-btn" onclick="connectDeriv()">Sign up with Deriv</button>
+      <p class="muted center">Already have an account? <a href="#" onclick="showPage('login');return false;">Login</a></p>
+      <p id="regMsg" class="muted center"></p>
+    </div>
+  </div>
+</section>
+
+<section id="page-dashboard" class="page">
+  <div class="dash-hero">
+    <div>
+      <h2>Dashboard</h2>
+      <p class="muted" id="welcomeUser"></p>
+      <p class="hero-text">Trade Volatility Over / Under with a live digit signal, demo practice, and Deriv live connection.</p>
+      <div class="hero-actions">
+        <button class="green-btn" onclick="showPage('trading')">📈 Start Trading</button>
+        <button class="dark-btn" onclick="showPage('bot')">🤖 Open Bot</button>
+      </div>
+    </div>
+    <div class="hero-market">
+      <small>LIVE MARKET</small>
+      <strong id="dashMarket">Volatility 100 Index</strong>
+      <div class="hero-price" id="dashPrice">1000.00</div>
+      <div class="row"><span class="muted">Last Digit</span><strong class="digit-big" id="dashDigit">0</strong></div>
+      <div class="row"><span class="muted">Signal</span><strong id="dashSignal">WAITING</strong></div>
+    </div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="card stat"><small>💼 Demo Balance</small><h1 id="demoBal">100,000 KES</h1><small class="muted">Practice money</small></div>
+    <div class="card stat"><small>🔴 Live Balance (Your Deriv)</small><h1 id="liveBal">0 KES</h1><small class="muted" id="liveHint">Connect your Deriv to see live balance</small></div>
+    <div class="card stat"><small>🎯 Win Rate</small><h1 id="winRate">0%</h1><small class="muted" id="winLossText">0 wins / 0 losses</small></div>
+    <div class="card stat"><small>📊 Total Trades</small><h1 id="totalTrades">0</h1><small class="muted">All time on this device</small></div>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <h3>Deposit & Withdraw on Deriv</h3>
+      <p class="muted">Your money is held by Deriv. Deposit and withdraw there, your balance will update here automatically.</p>
+      <div class="two-btns">
+        <button class="green-btn" onclick="window.open('https://app.deriv.com/cashier/deposit','_blank')">💰 Deposit on Deriv</button>
+        <button class="dark-btn" onclick="window.open('https://app.deriv.com/cashier/withdrawal','_blank')">🏧 Withdraw on Deriv</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Quick Guide</h3>
+      <p class="muted">1. Choose a Volatility market.</p>
+      <p class="muted">2. Watch the signal: WAITING, GOOD FOR OVER, or GOOD FOR UNDER.</p>
+      <p class="muted">3. Set stake and barrier, then trade. Start on Demo first.</p>
+    </div>
+  </div>
+
+  <div class="card"><h3>Recent Trades</h3><div id="txList" class="muted">No trades yet.</div></div>
+</section>
+
+<section id="page-trading" class="page">
+  <h2>Trading <span class="badge" id="tradeMode">DEMO</span></h2>
+  <div class="card trade-card">
+    <label>Volatility</label>
+    <select id="volatility" onchange="changeVolatility()">
+      <option value="R_10">Volatility 10 Index</option>
+      <option value="R_25">Volatility 25 Index</option>
+      <option value="R_50">Volatility 50 Index</option>
+      <option value="R_75">Volatility 75 Index</option>
+      <option value="R_100" selected>Volatility 100 Index</option>
+      <option value="1HZ10V">Volatility 10 (1s) Index</option>
+      <option value="1HZ25V">Volatility 25 (1s) Index</option>
+      <option value="1HZ50V">Volatility 50 (1s) Index</option>
+      <option value="1HZ75V">Volatility 75 (1s) Index</option>
+      <option value="1HZ100V">Volatility 100 (1s) Index</option>
+    </select>
+    <div class="row"><strong id="marketName">Volatility 100 Index</strong><strong id="price" class="price">1000.00</strong></div>
+    <canvas id="chart" width="1000" height="340"></canvas>
+    <div class="row"><span class="muted">Last Digit</span><strong id="lastDigit" class="digit-big">0</strong></div>
+
+    <div class="digits-wrap">
+      <div id="digitArrow" class="digit-arrow">▼</div>
+      <div id="digits" class="digits"></div>
+    </div>
+
+    <div class="two-btns over-under">
+      <button class="green-btn big-btn" id="overBtn" onclick="placeTrade('OVER')">OVER</button>
+      <button class="red-btn big-btn" id="underBtn" onclick="placeTrade('UNDER')">UNDER</button>
+    </div>
+
+    <div class="signal-panel" id="signalPanel">
+      <div class="signal-head">
+        <div>
+          <small>LIVE SIGNAL</small>
+          <div class="signal-status" id="signalStatus">⏳ WAITING</div>
+          <div class="muted" id="signalText">Watching last digits. Wait for a stronger signal.</div>
+        </div>
+        <div class="signal-digit">
+          <small>LAST DIGIT</small>
+          <strong id="signalDigit">0</strong>
+        </div>
+      </div>
+      <div class="signal-bars">
+        <div>
+          <div class="row"><span>OVER <span id="overBarrierLabel">5</span></span><strong id="overPct">50%</strong></div>
+          <div class="bar"><div id="overBar" class="bar-fill green-fill" style="width:50%"></div></div>
+        </div>
+        <div>
+          <div class="row"><span>UNDER <span id="underBarrierLabel">5</span></span><strong id="underPct">50%</strong></div>
+          <div class="bar"><div id="underBar" class="bar-fill red-fill" style="width:50%"></div></div>
+        </div>
+      </div>
+      <small class="muted" id="signalSample">Based on last 0 digits</small>
+    </div>
+
+    <div class="stake-grid">
+      <div>
+        <label>Stake</label>
+        <input id="stake" type="number" value="100" min="10">
+      </div>
+      <div>
+        <label>Duration (ticks)</label>
+        <select id="duration"><option>1</option><option>5</option><option selected>10</option></select>
+      </div>
+      <div>
+        <label>Barrier Digit</label>
+        <div id="barrierDigits" class="barrier-digits"></div>
+        <input id="barrier" type="hidden" value="5">
+      </div>
+    </div>
+    <p id="tradeResult" class="muted result"></p>
+  </div>
+</section>
+
+<section id="page-bot" class="page">
+  <h2>Trading Bot</h2>
+  <div class="card narrow">
+    <label>Bot Stake</label>
+    <input id="botStake" type="number" value="100" min="10">
+    <label>Strategy</label>
+    <select id="botStrategy"><option value="OVER">Over</option><option value="UNDER">Under</option></select>
+    <label>Barrier Digit</label>
+    <select id="botBarrier">
+      <option>0</option><option>1</option><option>2</option><option>3</option><option>4</option>
+      <option selected>5</option><option>6</option><option>7</option><option>8</option><option>9</option>
+    </select>
+    <div class="two-btns">
+      <button class="green-btn" onclick="startBot()">▶ Start Bot</button>
+      <button class="red-btn" onclick="stopBot()">■ Stop Bot</button>
+    </div>
+    <p id="botStatus" class="muted">Bot stopped.</p>
+    <div id="botLog"></div>
+  </div>
+</section>
+
+<section id="page-settings" class="page">
+  <h2>Settings</h2>
+  <div class="card narrow">
+    <h3>Account</h3>
+    <p class="muted" id="accountInfo">Not logged in.</p>
+    <button class="red-btn big-btn" onclick="logout()">Logout</button>
+  </div>
+  <div class="card narrow">
+    <h3>Deriv Connection</h3>
+    <p class="muted">Connect your Deriv account to trade live. Deposit and withdrawal are done on Deriv.</p>
+    <div class="two-btns">
+      <button class="green-btn" onclick="connectDeriv()">Connect with Deriv</button>
+      <button class="red-btn" onclick="disconnectDeriv()">Disconnect</button>
+    </div>
+    <p id="derivStatus" class="muted">Not connected. Trading in DEMO mode.</p>
+  </div>
+  <div class="card narrow">
+    <h3>Account Mode</h3>
+    <div class="two-btns">
+      <button class="dark-btn" onclick="setMode('DEMO')">Demo</button>
+      <button class="dark-btn" onclick="setMode('LIVE')">Live</button>
+    </div>
+  </div>
+</section>
+</main>
+
+<script src="app.js"></script>
+<script src="bot.js"></script>
+</body>
+</html>
