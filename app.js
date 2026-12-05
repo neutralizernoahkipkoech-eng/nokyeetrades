@@ -21,7 +21,21 @@ function money(n, cur) {
   return Number(n).toLocaleString(undefined,{maximumFractionDigits:2}) + " " + (cur || "KES");
 }
 function currentUser() { return JSON.parse(localStorage.getItem("currentUser") || "null"); }
-function isLoggedIn() { return !!currentUser() || !!localStorage.getItem("derivToken"); }
+function getDerivToken() {
+  return localStorage.getItem("derivToken") || localStorage.getItem("deriv_access_token");
+}
+function isLoggedIn() { return !!currentUser() || !!getDerivToken(); }
+function updateDerivStatus() {
+  const status = document.getElementById("derivStatus");
+  const hint = document.getElementById("liveHint");
+  if (getDerivToken()) {
+    if (status) status.textContent = "Connected to Deriv. You can now use Live mode.";
+    if (hint) hint.textContent = "Connected to Deriv";
+  } else {
+    if (status) status.textContent = "Not connected. Trading in DEMO mode.";
+    if (hint) hint.textContent = "Connect your Deriv to see live balance";
+  }
+}
 
 function showPage(name) {
   if (!isLoggedIn() && name !== "login" && name !== "register") name = "login";
@@ -42,6 +56,7 @@ function updateAuthUI() {
   document.getElementById("welcomeUser").textContent = u ? "Welcome, " + u.name : "";
   document.getElementById("accountInfo").textContent =
     u ? "Logged in as " + u.name + " (" + u.email + ")" : "Logged in with Deriv.";
+  updateDerivStatus();
 }
 function authButton() {
   if (isLoggedIn()) logout();
@@ -83,6 +98,7 @@ function login() {
 function logout() {
   localStorage.removeItem("currentUser");
   localStorage.removeItem("derivToken");
+  localStorage.removeItem("deriv_access_token");
   localStorage.removeItem("derivAccount");
   liveBalance = 0;
   mode = "DEMO";
@@ -117,7 +133,7 @@ function updateDashboard() {
   document.getElementById("dashDigit").textContent = lastDigitValue;
 }
 function setMode(m) {
-  if (m === "LIVE" && !localStorage.getItem("derivToken")) {
+  if (m === "LIVE" && !getDerivToken()) {
     alert("Connect your Deriv account first to use Live.");
     return;
   }
@@ -125,6 +141,10 @@ function setMode(m) {
   updateBalance();
 }
 function connectDeriv() {
+  if (typeof connectWithDerivOAuth === "function") {
+    connectWithDerivOAuth();
+    return;
+  }
   if (!DERIV_APP_ID) {
     alert("Deriv App ID not added yet. Host the app on Netlify, create your App ID at api.deriv.com, then paste it at the top of app.js.");
     return;
@@ -133,11 +153,10 @@ function connectDeriv() {
 }
 function disconnectDeriv() {
   localStorage.removeItem("derivToken");
+  localStorage.removeItem("deriv_access_token");
   localStorage.removeItem("derivAccount");
   liveBalance = 0;
   mode = "DEMO";
-  document.getElementById("derivStatus").textContent = "Not connected. Trading in DEMO mode.";
-  document.getElementById("liveHint").textContent = "Connect your Deriv to see live balance";
   updateBalance();
   updateAuthUI();
   if (!isLoggedIn()) showPage("login");
@@ -148,6 +167,10 @@ function handleOAuthReturn() {
     localStorage.setItem("derivToken", q.get("token1"));
     localStorage.setItem("derivAccount", q.get("acct1") || "");
     history.replaceState({}, "", window.location.pathname);
+  }
+  const accessToken = localStorage.getItem("deriv_access_token");
+  if (accessToken && !localStorage.getItem("derivToken")) {
+    localStorage.setItem("derivToken", accessToken);
   }
 }
 function setBarrier(d) {
@@ -256,7 +279,7 @@ function connectWS() {
     ws = new WebSocket("wss://ws.derivws.com/websockets/v3?app_id=" + appId);
     ws.onopen = () => {
       ws.send(JSON.stringify({ticks: volatility, subscribe: 1}));
-      const token = localStorage.getItem("derivToken");
+      const token = getDerivToken();
       if (token && DERIV_APP_ID) ws.send(JSON.stringify({authorize: token}));
     };
     ws.onmessage = (e) => {
@@ -378,7 +401,7 @@ function placeTrade(type, botStake = null, botBarrier = null) {
   if (stake < 10) { alert("Minimum stake is 10"); return false; }
 
   if (mode === "LIVE") {
-    if (!localStorage.getItem("derivToken") || !ws || ws.readyState !== 1) {
+    if (!getDerivToken() || !ws || ws.readyState !== 1) {
       alert("Live is not connected yet. Host the app and add your Deriv App ID first.");
       return false;
     }
