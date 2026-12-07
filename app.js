@@ -11,6 +11,9 @@ let prices = Array.from({length:80}, () => 1000 + (Math.random()-0.5)*10);
 let trades = JSON.parse(localStorage.getItem("trades") || "[]");
 let volatility = "R_100";
 let ws = null;
+let derivWs = null;
+let derivConnecting = false;
+let pendingLiveTrade = null;
 let mouse = null;
 let realFeed = false;
 let fallbackTimer = null;
@@ -38,8 +41,8 @@ function updateDerivStatus() {
     }
     if (hint) hint.textContent = "Connected to Deriv";
   } else if (getDerivToken()) {
-    if (status) status.textContent = "Deriv token saved. Authorizing live account...";
-    if (hint) hint.textContent = "Authorizing Deriv account...";
+    if (status) status.textContent = "Connecting to Deriv...";
+    if (hint) hint.textContent = "Connecting to Deriv...";
   } else {
     if (status) status.textContent = "Not connected. Trading in DEMO mode.";
     if (hint) hint.textContent = "Connect your Deriv to see live balance";
@@ -105,6 +108,20 @@ function login() {
   updateAuthUI();
   showPage("dashboard");
 }
+function closeDerivConnection() {
+  if (derivWs) {
+    derivWs.onopen = null;
+    derivWs.onmessage = null;
+    derivWs.onerror = null;
+    derivWs.onclose = null;
+    derivWs.close();
+  }
+  derivWs = null;
+  derivConnecting = false;
+  pendingLiveTrade = null;
+  derivAuthorized = false;
+  derivLoginId = "";
+}
 function logout() {
   localStorage.removeItem("currentUser");
   localStorage.removeItem("derivToken");
@@ -114,8 +131,7 @@ function logout() {
   liveBalance = 0;
   liveCurrency = "KES";
   mode = "DEMO";
-  derivAuthorized = false;
-  derivLoginId = "";
+  closeDerivConnection();
   updateBalance();
   updateAuthUI();
   connectWS(true);
@@ -154,7 +170,7 @@ function setMode(m) {
   }
   mode = m;
   updateBalance();
-  if (m === "LIVE" && !derivAuthorized) connectWS(true);
+  if (m === "LIVE" && !derivAuthorized) connectDerivAccount();
 }
 function connectDeriv() {
   if (typeof connectWithDerivOAuth === "function") {
@@ -175,8 +191,7 @@ function disconnectDeriv() {
   liveBalance = 0;
   liveCurrency = "KES";
   mode = "DEMO";
-  derivAuthorized = false;
-  derivLoginId = "";
+  closeDerivConnection();
   updateBalance();
   updateAuthUI();
   connectWS(true);
@@ -294,6 +309,13 @@ function startFallback() {
   }, 1000);
 }
 function connectWS(forceReconnect = false) {
+  connectPublicTicks(forceReconnect);
+
+  if (getDerivToken() && !derivAuthorized) {
+    connectDerivAccount();
+  }
+}
+function connectPublicTicks(forceReconnect = false) {
   try {
     if (
       ws &&
@@ -312,17 +334,15 @@ function connectWS(forceReconnect = false) {
       ws.close();
     }
 
-    derivAuthorized = false;
-    derivLoginId = "";
-    updateDerivStatus();
-
-    const appId = DERIV_APP_ID || "1089";
-    ws = new WebSocket("wss://ws.derivws.com/websockets/v3?app_id=" + appId);
+    ws = new WebSocket(
+      "wss://api.derivws.com/trading/v1/options/ws/public"
+    );
 
     ws.onopen = () => {
-      const token = getDerivToken();
-      if (token) ws.send(JSON.stringify({authorize: token}));
-      ws.send(JSON.stringify({ticks: volatility, subscribe: 1}));
+      ws.send(JSON.stringify({
+        ticks: volatility,
+        subscribe: 1
+      }));
     };
 
     ws.onmessage = (e) => {
@@ -332,28 +352,144 @@ function connectWS(forceReconnect = false) {
         realFeed = true;
         onPrice(data.tick.quote);
       }
+    };
 
-      if (data.msg_type === "authorize") {
-        if (data.error) {
-          derivAuthorized = false;
-          derivLoginId = "";
-          document.getElementById("derivStatus").textContent =
-            "Deriv authorization failed: " + data.error.message;
-          document.getElementById("liveHint").textContent = "Live authorization failed";
-          return;
-        }
+    ws.onerror = () => startFallback();
+    ws.onclose = () => {
+      if (!realFeed) startFallback();
+    };
+  } catch (err) {
+    startFallback();
+  }
+  setTimeout(startFallback, 3000);
+}
+function findDerivAccounts(value) {
+  if (Array.isArray(value)) {
+    const accounts = value.filter(item =>
+      item &&
+      typeof item === "object" &&
+      (item.account_id || item.accountId || item.id || item.loginid)
+    );
 
-        if (data.authorize) {
-          derivAuthorized = true;
-          derivLoginId = data.authorize.loginid || "";
-          liveBalance = Number(data.authorize.balance);
-          liveCurrency = data.authorize.currency || "USD";
-          localStorage.setItem("derivAccount", derivLoginId);
-          updateDerivStatus();
-          updateBalance();
-          ws.send(JSON.stringify({balance: 1, subscribe: 1}));
+    if (accounts.length) return accounts;
+
+    for (const item of value) {
+      const found = findDerivAccounts(item);
+      if (found.length) return found;
+    }
+  } else if (value && typeof value === "object") {
+    for (const item of Object.values(value)) {
+      const found = findDerivAccounts(item);
+      if (found.length) return found;
+    }
+  }
+
+  return [];
+}
+async function connectDerivAccount() {
+  const token = getDerivToken();
+  if (!token || derivConnecting || derivAuthorized) return;
+
+  derivConnecting = true;
+  updateDerivStatus();
+
+  try {
+    const accountsResponse = await fetch(
+      "https://api.derivws.com/trading/v1/options/accounts",
+      {
+        headers: {
+          "Authorization": "Bearer " + token
         }
       }
+    );
+
+    const accountsData = await accountsResponse.json();
+
+    if (!accountsResponse.ok) {
+      throw new Error(
+        accountsData?.errors?.[0]?.message ||
+        accountsData?.error?.message ||
+        "Could not load your Deriv accounts."
+      );
+    }
+
+    const accounts = findDerivAccounts(accountsData);
+
+    if (!accounts.length) {
+      throw new Error("No Deriv trading account was found.");
+    }
+
+    const account =
+      accounts.find(a =>
+        String(a.account_type || a.type || "").toLowerCase() === "real" &&
+        String(a.currency || "").toUpperCase() === "USD"
+      ) ||
+      accounts.find(a =>
+        String(a.account_type || a.type || "").toLowerCase() === "real"
+      ) ||
+      accounts.find(a =>
+        !String(a.account_type || a.type || "").toLowerCase().includes("demo")
+      ) ||
+      accounts[0];
+
+    derivLoginId =
+      account.account_id ||
+      account.accountId ||
+      account.id ||
+      account.loginid ||
+      "";
+
+    liveBalance = Number(account.balance || 0);
+    liveCurrency = account.currency || "USD";
+    localStorage.setItem("derivAccount", derivLoginId);
+    updateBalance();
+
+    const otpResponse = await fetch(
+      "https://api.derivws.com/trading/v1/options/accounts/" +
+        encodeURIComponent(derivLoginId) +
+        "/otp",
+      {
+        method: "POST",
+        headers: {
+          "Authorization": "Bearer " + token
+        }
+      }
+    );
+
+    const otpData = await otpResponse.json();
+
+    if (!otpResponse.ok || !otpData?.data?.url) {
+      throw new Error(
+        otpData?.errors?.[0]?.message ||
+        otpData?.error?.message ||
+        "Could not open your Deriv live trading connection."
+      );
+    }
+
+    if (derivWs) {
+      derivWs.onopen = null;
+      derivWs.onmessage = null;
+      derivWs.onerror = null;
+      derivWs.onclose = null;
+      derivWs.close();
+    }
+
+    derivWs = new WebSocket(otpData.data.url);
+
+    derivWs.onopen = () => {
+      derivAuthorized = true;
+      derivConnecting = false;
+      updateBalance();
+      updateDerivStatus();
+
+      derivWs.send(JSON.stringify({
+        balance: 1,
+        subscribe: 1
+      }));
+    };
+
+    derivWs.onmessage = (e) => {
+      const data = JSON.parse(e.data);
 
       if (data.msg_type === "balance" && data.balance) {
         liveBalance = Number(data.balance.balance);
@@ -362,28 +498,63 @@ function connectWS(forceReconnect = false) {
         updateDerivStatus();
       }
 
+      if (data.msg_type === "proposal") {
+        if (data.error) {
+          pendingLiveTrade = null;
+          document.getElementById("tradeResult").textContent =
+            "Deriv error: " + data.error.message;
+          return;
+        }
+
+        if (data.proposal && pendingLiveTrade) {
+          derivWs.send(JSON.stringify({
+            buy: data.proposal.id,
+            price: Number(data.proposal.ask_price)
+          }));
+          pendingLiveTrade = null;
+        }
+      }
+
       if (data.msg_type === "buy") {
         if (data.error) {
           document.getElementById("tradeResult").textContent =
             "Deriv error: " + data.error.message;
         } else if (data.buy) {
-          const msg = "LIVE trade placed. Contract ID: " + data.buy.contract_id;
+          const msg =
+            "LIVE trade placed. Contract ID: " + data.buy.contract_id;
           document.getElementById("tradeResult").textContent = msg;
-          trades.unshift(new Date().toLocaleTimeString() + " | " + msg);
+          trades.unshift(
+            new Date().toLocaleTimeString() + " | " + msg
+          );
           renderTrades();
         }
       }
     };
 
-    ws.onerror = () => startFallback();
-    ws.onclose = () => {
+    derivWs.onerror = () => {
       derivAuthorized = false;
-      if (!realFeed) startFallback();
+      derivConnecting = false;
+      updateDerivStatus();
     };
-  } catch (err) {
-    startFallback();
+
+    derivWs.onclose = () => {
+      derivAuthorized = false;
+      derivConnecting = false;
+      if (getDerivToken()) updateDerivStatus();
+    };
+  } catch (error) {
+    console.error("Deriv account connection failed:", error);
+    derivAuthorized = false;
+    derivConnecting = false;
+
+    const status = document.getElementById("derivStatus");
+    const hint = document.getElementById("liveHint");
+
+    if (status) {
+      status.textContent = "Deriv connection failed: " + error.message;
+    }
+    if (hint) hint.textContent = "Deriv connection failed";
   }
-  setTimeout(startFallback, 3000);
 }
 function changeVolatility() {
   const sel = document.getElementById("volatility");
@@ -486,9 +657,9 @@ function placeTrade(type, botStake = null, botBarrier = null) {
       return false;
     }
 
-    if (!ws || ws.readyState !== WebSocket.OPEN || !derivAuthorized) {
-      connectWS(true);
-      alert("Connecting to your Deriv live account. Wait a few seconds, check Settings for your account ID and balance, then try again.");
+    if (!derivWs || derivWs.readyState !== WebSocket.OPEN || !derivAuthorized) {
+      connectDerivAccount();
+      alert("Connecting to Deriv. Wait a few seconds, check Settings for your account ID and balance, then try again.");
       return false;
     }
 
@@ -500,19 +671,18 @@ function placeTrade(type, botStake = null, botBarrier = null) {
     document.getElementById("tradeResult").textContent =
       "Placing LIVE " + type + " " + barrier + " on Deriv...";
 
-    ws.send(JSON.stringify({
-      buy: 1,
-      price: stake,
-      parameters: {
-        amount: stake,
-        basis: "stake",
-        contract_type: type === "OVER" ? "DIGITOVER" : "DIGITUNDER",
-        currency: liveCurrency,
-        duration: duration,
-        duration_unit: "t",
-        symbol: volatility,
-        barrier: String(barrier)
-      }
+    pendingLiveTrade = { type, barrier, stake };
+
+    derivWs.send(JSON.stringify({
+      proposal: 1,
+      amount: stake,
+      basis: "stake",
+      contract_type: type === "OVER" ? "DIGITOVER" : "DIGITUNDER",
+      currency: liveCurrency,
+      duration: duration,
+      duration_unit: "t",
+      underlying_symbol: volatility,
+      barrier: String(barrier)
     }));
 
     return true;
