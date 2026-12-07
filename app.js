@@ -13,6 +13,7 @@ let volatility = "R_100";
 let ws = null;
 let derivWs = null;
 let derivConnecting = false;
+let derivReconnectTimer = null;
 let pendingLiveTrade = null;
 let mouse = null;
 let realFeed = false;
@@ -109,6 +110,9 @@ function login() {
   showPage("dashboard");
 }
 function closeDerivConnection() {
+  clearTimeout(derivReconnectTimer);
+  derivReconnectTimer = null;
+
   if (derivWs) {
     derivWs.onopen = null;
     derivWs.onmessage = null;
@@ -546,15 +550,21 @@ async function connectDerivAccount() {
     };
 
     derivWs.onerror = () => {
-      derivAuthorized = false;
-      derivConnecting = false;
-      updateDerivStatus();
+      derivWs.close();
     };
 
     derivWs.onclose = () => {
       derivAuthorized = false;
       derivConnecting = false;
-      if (getDerivToken()) updateDerivStatus();
+
+      if (!getDerivToken()) return;
+
+      updateDerivStatus();
+      clearTimeout(derivReconnectTimer);
+
+      derivReconnectTimer = setTimeout(() => {
+        connectDerivAccount();
+      }, 3000);
     };
   } catch (error) {
     console.error("Deriv account connection failed:", error);
