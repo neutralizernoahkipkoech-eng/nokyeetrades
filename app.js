@@ -354,13 +354,27 @@ function connectPublicTicks(forceReconnect = false) {
       }
     };
 
-    ws.onerror = () => startFallback();
+    ws.onerror = () => {
+      ws.close();
+    };
+
     ws.onclose = () => {
-      if (!realFeed) startFallback();
+      realFeed = false;
+      startFallback();
+
+      setTimeout(() => {
+        connectPublicTicks(true);
+      }, 2000);
     };
   } catch (err) {
+    realFeed = false;
     startFallback();
+
+    setTimeout(() => {
+      connectPublicTicks(true);
+    }, 2000);
   }
+
   setTimeout(startFallback, 3000);
 }
 function findDerivAccounts(value) {
