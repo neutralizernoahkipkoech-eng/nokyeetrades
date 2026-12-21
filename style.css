@@ -1,89 +1,680 @@
-*{box-sizing:border-box;font-family:Inter,Arial,sans-serif}
-body{margin:0;background:radial-gradient(1000px 500px at 80% -10%,#123524,#0b1220 55%);color:#fff;min-height:100vh}
-header{position:sticky;top:0;z-index:10;display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding:14px 22px;background:rgba(13,20,38,.94);backdrop-filter:blur(10px);border-bottom:1px solid #22304f;flex-wrap:wrap}
-.brand-box{display:flex;flex-direction:column;gap:10px}
-.logo{font-size:28px;font-weight:900;letter-spacing:.5px;line-height:1}.logo span{color:#00e676}
-.account-box{display:flex;align-items:center;gap:14px;background:#111c33;border:1px solid #22304f;border-radius:999px;padding:6px 16px 6px 6px;width:max-content;max-width:100%}
-body.logged-out .header-right,body.logged-out .account-box{display:none}
-.header-right{display:flex;flex-direction:column;align-items:flex-end;gap:10px;margin-left:auto}
-nav{display:flex;gap:6px;background:#111c33;padding:5px;border-radius:999px;border:1px solid #22304f;flex-wrap:wrap}
-button{border:0;cursor:pointer;border-radius:10px;padding:11px 16px;font-weight:700;transition:.2s}
-button:hover{transform:translateY(-1px);filter:brightness(1.1)}
-.nav-btn{background:transparent;color:#c7d2e8;border-radius:999px}
-.nav-btn.active{background:#00e676;color:#04150b}
-.mode-switch{display:flex;background:#0b1426;padding:4px;border-radius:999px;border:1px solid #22304f}
-.mode-switch button{background:transparent;color:#c7d2e8;border-radius:999px;padding:8px 16px}
-.mode-switch button.active{background:#fff;color:#0b1220}
-.balance-box{text-align:left;line-height:1.15}
-.balance-box small{display:block;color:#00e676;font-weight:900;letter-spacing:1px;font-size:11px}
-.balance-box strong{font-size:17px;white-space:nowrap}
-.connect-btn{background:linear-gradient(135deg,#ff444f,#d81b3a);color:#fff;box-shadow:0 8px 24px rgba(255,68,79,.35)}
-main{max-width:1220px;margin:0 auto;padding:26px 20px 40px}
-.page{display:none;animation:fade .25s ease}.page.active{display:block}
-@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-h2{font-size:30px;margin:4px 0 18px}
-.card{background:linear-gradient(180deg,#17233d,#121d34);border:1px solid #243453;border-radius:18px;padding:22px;margin-bottom:18px;box-shadow:0 18px 40px rgba(0,0,0,.28)}
-.narrow{max-width:720px}
-.auth-wrap{display:flex;justify-content:center;padding-top:30px}
-.auth-card{width:100%;max-width:460px}
-.auth-card h2{text-align:center}
-.center{text-align:center}
-a{color:#00e676;font-weight:700;text-decoration:none}
-.dash-hero{display:grid;grid-template-columns:1.4fr 1fr;gap:18px;background:linear-gradient(135deg,#10281d,#17233d 55%,#1b1430);border:1px solid #28513f;border-radius:22px;padding:26px;margin-bottom:18px;box-shadow:0 22px 50px rgba(0,0,0,.35)}
-.dash-hero h2{font-size:38px;margin-bottom:6px}
-.hero-text{color:#c7d2e8;max-width:560px;line-height:1.6}
-.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
-.hero-market{background:rgba(8,16,31,.72);border:1px solid #2b3d61;border-radius:18px;padding:20px}
-.hero-market small{color:#00e676;font-weight:900;letter-spacing:1px}
-.hero-price{font-size:40px;font-weight:900;color:#00e676;margin:10px 0}
-.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
-.two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.two-btns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
-.stat h1{font-size:30px;margin:10px 0}
-.green-btn{background:linear-gradient(135deg,#00e676,#00b248);color:#04150b}
-.red-btn{background:linear-gradient(135deg,#ff5252,#d81b3a);color:#fff}
-.dark-btn{background:#22304f;color:#fff}
-.big-btn{width:100%;padding:16px;font-size:18px;margin-top:12px;border-radius:14px}
-.over-under .big-btn{margin-top:0}
-.over-under .recommended{outline:3px solid #fff;box-shadow:0 0 26px rgba(255,255,255,.45)}
-.signal-panel{margin-top:16px;background:linear-gradient(180deg,#0d1830,#0a1326);border:1px solid #2b3d61;border-radius:18px;padding:18px}
-.signal-panel.good-over{border-color:#00e676;box-shadow:0 0 24px rgba(0,230,118,.25)}
-.signal-panel.good-under{border-color:#ff5252;box-shadow:0 0 24px rgba(255,82,82,.25)}
-.signal-head{display:flex;justify-content:space-between;gap:16px;align-items:center}
-.signal-head small,.signal-digit small{color:#8fa3c4;font-weight:900;letter-spacing:1px}
-.signal-status{font-size:28px;font-weight:900;margin:6px 0}
-.signal-status.waiting{color:#ffd54f}
-.signal-status.over{color:#00e676}
-.signal-status.under{color:#ff5252}
-.signal-digit{text-align:center;background:#16213a;border:1px solid #2b3d61;border-radius:16px;padding:12px 20px}
-.signal-digit strong{display:block;font-size:42px;color:#00e676;line-height:1}
-.signal-bars{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:16px 0 8px}
-.bar{height:14px;background:#1c2a47;border-radius:999px;overflow:hidden;margin-top:8px}
-.bar-fill{height:100%;border-radius:999px;transition:width .35s ease}
-.green-fill{background:linear-gradient(90deg,#00b248,#00e676)}
-.red-fill{background:linear-gradient(90deg,#d81b3a,#ff5252)}
-.stake-grid{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:16px;margin-top:20px;padding-top:18px;border-top:1px solid #243453}
-.badge{background:#00e676;color:#04150b;padding:4px 11px;border-radius:999px;font-size:13px;vertical-align:middle}
-.muted{color:#a8b5cc}
-label{font-size:13px;font-weight:800;color:#c7d2e8;letter-spacing:.4px}
-input,select{width:100%;padding:13px;margin:8px 0 16px;border-radius:12px;border:1px solid #2b3d61;background:#0b1426;color:#fff;font-size:16px;outline:none}
-input:focus,select:focus{border-color:#00e676}
-canvas{width:100%;background:#08101f;border:1px solid #1d2c4b;border-radius:14px;margin:14px 0;cursor:crosshair}
-.row{display:flex;justify-content:space-between;align-items:center}
-.price{font-size:24px;color:#00e676}
-.digit-big{font-size:28px;color:#00e676}
-.digits-wrap{position:relative;padding-top:30px;margin-top:4px}
-.digit-arrow{position:absolute;top:0;left:5%;transform:translateX(-50%);color:#00e676;font-size:24px;line-height:1;filter:drop-shadow(0 0 8px rgba(0,230,118,.8));transition:left .35s ease;animation:bounce .7s ease-in-out infinite alternate;pointer-events:none;z-index:2}
-@keyframes bounce{from{margin-top:0}to{margin-top:6px}}
-.digits{display:grid;grid-template-columns:repeat(10,1fr);gap:8px}
-.barrier-digits{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
-.digits span,.barrier-digits button{height:44px;display:grid;place-items:center;border-radius:50%;background:#1c2a47;color:#fff;padding:0}
-.digits span{width:44px;justify-self:center;transition:.25s}
-.digits span.hot{background:#00e676;color:#04150b;font-weight:900;transform:scale(1.14);box-shadow:0 0 20px rgba(0,230,118,.65)}
-.barrier-digits button{width:36px;height:36px}
-.barrier-digits button.active{background:#fff;color:#0b1220}
-.result{min-height:24px}
-#botLog p,#txList p{border-bottom:1px solid #22304f;padding:9px 0;margin:0}
-@media(max-width:1000px){.stats-grid{grid-template-columns:1fr 1fr}}
-@media(max-width:900px){.two-col,.stake-grid,.dash-hero,.signal-bars{grid-template-columns:1fr}.header-right{align-items:flex-start;margin-left:0;width:100%}nav{width:100%;justify-content:space-between}.nav-btn{flex:1;padding:10px 6px}.digits span{width:34px;height:34px}}
-@media(max-width:560px){.stats-grid{grid-template-columns:1fr}.signal-head{flex-direction:column;align-items:flex-start}.account-box{flex-wrap:wrap;border-radius:18px}}
+:root{--bg:#0B1220;--panel:#111A2E;--card:#16203A;--line:#22304F;--teal:#00C2A8;--tealDark:#0A2E2A;--green:#00D68F;--red:#FF5C6C;--gold:#FFC24B;--mut:#8A95B2;--txt:#F2F5FA}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font-family:'Inter',sans-serif;overflow:hidden}
+header{display:flex;justify-content:space-between;align-items:center;padding:0 18px;background:var(--panel);border-bottom:1px solid var(--line);height:60px}
+.hLeft{display:flex;gap:14px;align-items:center}.logo{font-weight:900;font-size:19px;letter-spacing:.3px}.logo span{color:var(--teal)}
+.symPill{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);padding:8px 14px;border-radius:99px;font-size:13px}.symPill b{font-size:14px}
+.hRight{display:flex;gap:10px;align-items:center}.bal{background:var(--card);padding:6px 14px;border-radius:12px;border:1px solid var(--line);text-align:right}.bal small{color:var(--mut);display:block;font-size:10px}.bal b{font-family:'JetBrains Mono',monospace;font-size:16px}
+.userChip{background:var(--card);padding:9px 14px;border-radius:99px;font-size:13px;border:1px solid var(--line);cursor:pointer}
+.btn{border:0;padding:10px 16px;border-radius:12px;font-weight:700;cursor:pointer;transition:.15s}.btn:hover{filter:brightness(1.1)}.teal{background:var(--teal);color:#03211D}.green{background:var(--green);color:#03211D}.red{background:var(--red);color:#fff}.dark{background:#22304F;color:#fff}.dark.active{background:var(--teal);color:#03211D}
+.iconBtn{background:var(--card);color:#fff;border:1px solid var(--line);padding:9px 12px;border-radius:10px;cursor:pointer}.smallBtn{padding:6px 10px!important;font-size:12px!important}.big{width:100%;padding:14px;margin-top:14px;font-size:15px}
+.up{color:var(--green)}.down{color:var(--red)}.muted{color:var(--mut);font-size:13px;line-height:1.5}.small{font-size:12px}
+.ticker{background:#0D1528;border-bottom:1px solid var(--line);padding:6px 0;white-space:nowrap;overflow:hidden;font-size:12.5px;font-family:'JetBrains Mono',monospace}.ticker span{display:inline-block;padding:0 16px}
+.gate{position:fixed;inset:0;z-index:200;background:radial-gradient(900px 500px at 50% -10%,#0A3A33 0%,transparent 60%),linear-gradient(160deg,#0B1220,#0D1A2E);display:flex;align-items:center;justify-content:center;padding:16px}.gate.hidden{display:none!important}.gateCard{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:32px;width:440px;max-width:95vw;box-shadow:0 30px 80px rgba(0,0,0,.6)}.logoBig{font-weight:900;font-size:26px}.logoBig span{color:var(--teal)}.logoBig small{display:block;font-size:10px;letter-spacing:2px;color:var(--mut);margin-top:6px}.gateCard h2{margin:14px 0 4px}.gateStats{display:flex;justify-content:space-between;margin-top:18px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--mut)}
+.tabs{display:flex;gap:6px;margin:16px 0}.tab{flex:1;padding:11px;border:0;border-radius:10px;background:#22304F;color:#fff;font-weight:700;cursor:pointer}.tab.active{background:var(--teal);color:#03211D}.tabBody{display:flex;flex-direction:column;gap:4px}.hidden{display:none!important}
+label{font-size:12.5px;color:#9AA3B5;display:block;margin-top:12px;font-weight:600}input,select{width:100%;padding:12px;margin:6px 0 0;background:#0B1220;border:1px solid var(--line);color:#fff;border-radius:10px;font-size:14px;outline:none}input:focus{border-color:var(--teal)}input[type=range]{padding:0;accent-color:var(--teal)}
+.drawer{position:fixed;right:0;top:0;bottom:0;width:360px;max-width:92vw;background:var(--panel);border-left:1px solid var(--line);z-index:100;overflow-y:auto}.drawerHead{display:flex;justify-content:space-between;align-items:center;padding:16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel)}.drawerBody{padding:16px}.drawerBody h4{margin:18px 0 10px;font-size:12px;letter-spacing:.5px;color:var(--mut);text-transform:uppercase}.x{background:#22304F;color:#fff;border:0;padding:8px 12px;border-radius:50%;cursor:pointer}.setRow{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);font-size:13px}
+.tfGroup{display:flex;gap:5px;flex-wrap:wrap}.tfGroup button{background:#22304F;color:#fff;border:1px solid var(--line);padding:7px 12px;border-radius:99px;cursor:pointer;font-weight:600}.tfGroup button.active{background:var(--teal);color:#03211D}
+.market{padding:11px;border-radius:12px;cursor:pointer;margin-bottom:7px;background:var(--card);border:1px solid transparent;display:flex;justify-content:space-between;align-items:center}.market:hover{border-color:var(--line)}.market.active{border-color:var(--teal);background:var(--tealDark)}.market b{font-size:13px}.market small{color:var(--mut)}
+.layout{display:grid;grid-template-columns:1fr 340px;height:calc(100vh - 60px - 29px - 62px)}
+main{display:flex;flex-direction:column;min-width:0;overflow:hidden}.chartHead{display:flex;gap:14px;align-items:center;padding:11px 14px;background:var(--panel);border-bottom:1px solid var(--line);font-size:13px}.liveDot{margin-left:auto;background:var(--card);padding:5px 10px;border-radius:99px;font-size:11px}.hl{font-family:'JetBrains Mono',monospace;color:var(--mut);font-size:12.5px}.hl b{color:#fff}
+.chartWrap{position:relative;flex:1;min-height:340px}.chartWrap #chart{position:absolute;inset:0;width:100%;height:100%}
+.candleTimer{position:absolute;top:12px;right:12px;background:rgba(11,18,32,.85);border:1px solid var(--line);padding:7px 12px;border-radius:99px;font-size:12px;z-index:10}.candleTimer b{font-family:'JetBrains Mono',monospace;color:var(--teal);margin-left:6px}
+.priceBar{padding:9px 14px;border-top:1px solid var(--line);font-size:12.5px;display:flex;gap:14px;background:var(--panel);font-family:'JetBrains Mono',monospace;flex-wrap:wrap}
+.bottomTabs{display:flex;gap:6px;padding:9px 14px;background:var(--panel);border-top:1px solid var(--line)}.bt{background:transparent;color:var(--mut);border:0;padding:7px 12px;border-radius:99px;cursor:pointer;font-weight:700}.bt.active{background:#fff;color:#000}.closeAll{margin-left:auto;color:var(--red)!important}.bottomPanel{height:170px;overflow-y:auto;padding:12px 14px;background:var(--panel);border-top:1px solid var(--line)}.pos{padding:11px;background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:8px}.pos small{color:var(--mut);line-height:1.6}.empty{padding:18px;text-align:center;color:var(--mut);font-size:13px;line-height:1.6}
+.right{padding:14px;background:var(--panel);overflow-y:auto;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:14px}
+.aiCard{padding:16px;background:linear-gradient(160deg,#0A2E2A,#111A2E);border:1px solid #1A4A42;border-radius:16px}.aiTop{display:flex;justify-content:space-between}.aiTop h3{margin:0;font-size:14px}.badge{background:var(--teal);color:#03211D;font-size:10px;font-weight:800;padding:4px 8px;border-radius:99px}.sigRow{display:flex;justify-content:space-between;align-items:flex-end;margin:12px 0 6px}.sig{font-size:36px;font-weight:900}.buy{color:var(--green)}.sell{color:var(--red)}.wait{color:var(--gold)}.sigMeta{text-align:right}.sigMeta span{display:block;font-size:22px;font-weight:900;font-family:'JetBrains Mono',monospace}.sigMeta small{color:var(--mut);font-size:11px}
+#aiReason{font-size:13px;line-height:1.5;color:#CBD5E1;min-height:38px}.confBar{height:7px;background:#22304F;border-radius:99px;overflow:hidden;margin:10px 0}.confBar div{height:100%;background:linear-gradient(90deg,var(--gold),var(--teal));width:0%;transition:.4s}.aiStats{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mut)}.aiStats b{color:#fff}
+.copyRow{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#00C2A8,#2563EB);display:flex;align-items:center;justify-content:center;font-weight:800}.copyInfo{flex:1}.copyInfo b{font-size:13px}.copyInfo small{display:block;color:var(--mut);font-size:11px}
+.ticket{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}.ticket h3{margin:0}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.riskBox{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}.riskBox div{background:#0B1220;border:1px solid var(--line);border-radius:10px;padding:10px 6px;text-align:center}.riskBox small{display:block;color:var(--mut);font-size:11px}#tradeMsg{font-size:12.5px;color:#9AA3B5;margin-top:10px;line-height:1.5}
+.tradeBar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;gap:12px;align-items:center;padding:10px 16px;background:rgba(17,26,46,.97);backdrop-filter:blur(10px);border-top:1px solid var(--line)}.tradeBar .btn{flex:1;padding:15px;font-size:16px;border-radius:12px;max-width:320px}.tradeBar .btn:first-of-type{margin-left:auto}.tbSym{min-width:180px}.tbSym b{display:block;font-family:'JetBrains Mono',monospace}.tbSym small{color:var(--mut);font-size:11px}
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#111A2E;border:1px solid var(--line);padding:12px 18px;border-radius:99px;font-size:13px;font-weight:700;z-index:200;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+@media(max-width:900px){body{overflow:auto}.layout{display:block;height:auto}.right{border-left:0;border-top:1px solid var(--line);overflow:visible}.chartWrap{height:420px}.bottomPanel{height:auto;max-height:320px}header{flex-wrap:wrap;height:auto;padding:10px}.symPill{display:none}.userChip{display:none}.drawer{width:100%}.tradeBar{padding-bottom:calc(10px + env(safe-area-inset-bottom))}.tbSym{min-width:110px}}
+/* FIX: Positions panel cut off by BUY/SELL bar + Hide TV logo */
+.bottomPanel{height:170px!important;padding-bottom:24px!important;overflow-y:auto!important}
+main{padding-bottom:6px}
+#chart a{display:none!important}
+/* Remove top ticker bar */
+.ticker{display:none!important}
+/* Remove ticker + Copy Pro */
+.ticker{display:none!important}
+.bottomPanel{height:170px!important;padding-bottom:24px!important;overflow-y:auto!important}
+#chart a{display:none!important}
+.proBadge{background:#00C2A8;color:#03211D;font-size:10px;padding:2px 7px;border-radius:99px;font-weight:900;vertical-align:middle}
+.copySettings{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.copySettings label{font-size:12px;color:#94A3B8;display:block;margin-bottom:4px}
+.copySettings input{width:100%;background:#0B1220;border:1px solid #22304F;color:#fff;padding:10px;border-radius:10px}
+.copyCard{background:#0F1930;border:1px solid #22304F;border-radius:16px;padding:16px;margin-bottom:12px}
+.copyCard.active{border-color:#00C2A8;box-shadow:0 0 0 1px #00C2A8}
+.copyTop{display:flex;gap:12px;align-items:center}
+.copyAvatar{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#00C2A8,#0A8A7A);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;color:#03211D;flex-shrink:0}
+.copyTop b{font-size:16px}.copyTop small{color:#94A3B8;display:block;font-size:12px}
+.livePill{margin-left:auto;font-size:11px;font-weight:800;color:#00D68F;background:rgba(0,214,143,.12);padding:4px 8px;border-radius:99px}
+.copyStats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0;text-align:center}
+.copyStats div{background:#0B1220;border-radius:10px;padding:8px 4px}
+.copyStats small{color:#64748B;font-size:10px;display:block;text-transform:uppercase}
+.copyStats b{font-size:14px}
+.copyBtn{width:100%;padding:12px;border-radius:12px;border:0;font-weight:800;cursor:pointer;font-size:14px}
+.copyBtn.start{background:#00C2A8;color:#03211D}
+.copyBtn.stop{background:#FF5C6C;color:#fff}
+.copyLog{background:#0B1220;border:1px solid #22304F;border-radius:12px;padding:12px;margin-top:8px;max-height:140px;overflow-y:auto;font-size:13px}
+.copyLog div{padding:6px 0;border-bottom:1px solid #16203A}
+/* Timeframe in header + BUY/SELL always clickable */
+.tfHeader{display:flex;gap:4px;background:#0F1930;border:1px solid #22304F;padding:4px;border-radius:12px}
+.tfHeader button{background:transparent;border:0;color:#94A3B8;padding:7px 11px;border-radius:8px;font-weight:700;cursor:pointer;font-size:13px}
+.tfHeader button:hover{color:#fff}
+.tfHeader button.active{background:#00C2A8;color:#03211D}
+.hLeft{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.tradeBar{z-index:9999!important;pointer-events:auto!important}
+.tradeBar .btn{pointer-events:auto!important;cursor:pointer!important;position:relative;z-index:10000}
+@media(max-width:900px){.tfHeader{order:3;width:100%;justify-content:space-between}}
+/* NOKYEE ALL STEPS */
+.ticker{display:none!important}
+.bottomPanel{height:170px!important;padding-bottom:24px!important;overflow-y:auto!important}
+#chart a{display:none!important}
+.tfHeader{display:flex;gap:4px;background:#0F1930;border:1px solid #22304F;padding:4px;border-radius:12px}
+.tfHeader button{background:transparent;border:0;color:#94A3B8;padding:7px 11px;border-radius:8px;font-weight:700;cursor:pointer;font-size:13px}
+.tfHeader button.active{background:#00C2A8;color:#03211D}
+.hLeft{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.tradeBar{z-index:9999!important;pointer-events:auto!important}
+.tradeBar .btn{pointer-events:auto!important;cursor:pointer!important}
+.proBadge{background:#00C2A8;color:#03211D;font-size:10px;padding:2px 7px;border-radius:99px;font-weight:900}
+.copySettings{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.copySettings label{font-size:12px;color:#94A3B8;display:block;margin-bottom:4px}
+.copySettings input{width:100%;background:#0B1220;border:1px solid #22304F;color:#fff;padding:10px;border-radius:10px}
+.copyCard{background:#0F1930;border:1px solid #22304F;border-radius:16px;padding:16px;margin-bottom:12px}
+.copyCard.active{border-color:#00C2A8;box-shadow:0 0 0 1px #00C2A8}
+.copyTop{display:flex;gap:12px;align-items:center}
+.copyAvatar{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#00C2A8,#0A8A7A);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;color:#03211D;flex-shrink:0}
+.copyTop small{color:#94A3B8;display:block;font-size:12px}
+.livePill{margin-left:auto;font-size:11px;font-weight:800;color:#00D68F;background:rgba(0,214,143,.12);padding:4px 8px;border-radius:99px}
+.copyStats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0;text-align:center}
+.copyStats div{background:#0B1220;border-radius:10px;padding:8px 4px}
+.copyStats small{color:#64748B;font-size:10px;display:block;text-transform:uppercase}
+.copyBtn{width:100%;padding:12px;border-radius:12px;border:0;font-weight:800;cursor:pointer}
+.copyBtn.start{background:#00C2A8;color:#03211D}.copyBtn.stop{background:#FF5C6C;color:#fff}
+.copyLog{background:#0B1220;border:1px solid #22304F;border-radius:12px;padding:12px;max-height:140px;overflow-y:auto;font-size:13px}
+.copyLog div{padding:6px 0;border-bottom:1px solid #16203A}
+.walletHero{background:linear-gradient(135deg,#00C2A8,#0A8A7A);color:#03211D;border-radius:20px;padding:22px;text-align:center;margin-bottom:16px}
+.walletHero h2{margin:6px 0;font-size:36px;color:#03211D}
+.walletGrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.walletGrid div{background:#0F1930;border:1px solid #22304F;border-radius:14px;padding:14px;text-align:center}
+.walletGrid small{color:#64748B;font-size:11px;display:block;text-transform:uppercase}
+.portRow{display:flex;justify-content:space-between;padding:12px 4px;border-bottom:1px solid #16203A;font-size:14px}
+.depGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.depGrid button{background:#0F1930;border:1px solid #22304F;color:#fff;padding:13px;border-radius:12px;font-weight:800;cursor:pointer}
+.depGrid button:hover{border-color:#00C2A8;color:#00C2A8}
+.depCustom{display:flex;gap:8px;margin-bottom:8px}
+.depCustom input{flex:1;background:#0B1220;border:1px solid #22304F;color:#fff;padding:12px;border-radius:12px}
+.txRow{display:flex;justify-content:space-between;padding:12px 4px;border-bottom:1px solid #16203A;font-size:14px}
+.txRow small{color:#64748B}
+@media(max-width:900px){.tfHeader{order:3;width:100%;justify-content:space-between}}
+/* Academy */
+.acadCard{max-width:560px;text-align:left;max-height:92vh;overflow-y:auto}
+.acadCard h2{margin:10px 0}
+.acadProgress{height:8px;background:#16203A;border-radius:99px;overflow:hidden;margin-bottom:14px}
+.acadProgress div{height:100%;background:#00C2A8;transition:.3s}
+.acadText{color:#CBD5E1;line-height:1.7;font-size:15px}
+.quizBox{background:#0F1930;border:1px solid #22304F;border-radius:16px;padding:16px;margin-top:18px}
+.quizBtn{display:block;width:100%;text-align:left;background:#0B1220;border:1px solid #22304F;color:#fff;padding:13px 14px;border-radius:12px;margin:8px 0;cursor:pointer;font-weight:600}
+.quizBtn:hover{border-color:#00C2A8}
+.skipBtn{background:none;border:0;color:#64748B;cursor:pointer;margin-top:16px;font-size:13px;text-decoration:underline}
+/* Profile menu */
+.profileWrap{position:relative}
+.userChip{cursor:pointer;user-select:none}
+.userChip:hover{border-color:#00C2A8}
+.profileMenu{position:absolute;right:0;top:calc(100% + 10px);width:260px;background:#0F1930;border:1px solid #22304F;border-radius:18px;padding:10px;z-index:10000;box-shadow:0 24px 50px rgba(0,0,0,.5)}
+.profileMenu button{display:block;width:100%;text-align:left;background:none;border:0;color:#E2E8F0;padding:12px;border-radius:12px;cursor:pointer;font-weight:600;font-size:14px}
+.profileMenu button:hover{background:#16203A}
+.profileMenu .logoutBtn{color:#FF5C6C}
+.profileMenu .logoutBtn:hover{background:rgba(255,92,108,.12)}
+.profileHead{display:flex;gap:12px;align-items:center;padding:10px 12px 14px;border-bottom:1px solid #22304F;margin-bottom:8px}
+.profileHead small{color:#94A3B8;display:block}
+.profileAvatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#00C2A8,#0A8A7A);color:#03211D;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:19px}
+.profileDivider{height:1px;background:#22304F;margin:8px 0}
+/* FIX: Gates above everything, trade bar hidden on login/academy */
+.gate{z-index:20000!important}
+#academyGate{z-index:21000!important}
+.tradeBar{z-index:900!important}
+body.gate-open .tradeBar{display:none!important}
+body.gate-open header{display:none!important}
+.acadCard{max-width:560px;text-align:left;max-height:92vh;overflow-y:auto}
+.acadProgress{height:8px;background:#16203A;border-radius:99px;overflow:hidden;margin-bottom:14px}
+.acadProgress div{height:100%;background:#00C2A8;transition:.3s}
+.acadText{color:#CBD5E1;line-height:1.7;font-size:15px}
+.quizBox{background:#0F1930;border:1px solid #22304F;border-radius:16px;padding:16px;margin-top:18px}
+.quizBtn{display:block;width:100%;text-align:left;background:#0B1220;border:1px solid #22304F;color:#fff;padding:13px 14px;border-radius:12px;margin:8px 0;cursor:pointer;font-weight:600}
+.skipBtn{background:none;border:0;color:#64748B;cursor:pointer;margin-top:16px;text-decoration:underline}
+.profileWrap{position:relative}.userChip{cursor:pointer}
+.profileMenu{position:absolute;right:0;top:calc(100% + 10px);width:260px;background:#0F1930;border:1px solid #22304F;border-radius:18px;padding:10px;z-index:10000;box-shadow:0 24px 50px rgba(0,0,0,.5)}
+.profileMenu button{display:block;width:100%;text-align:left;background:none;border:0;color:#E2E8F0;padding:12px;border-radius:12px;cursor:pointer;font-weight:600}
+.profileMenu button:hover{background:#16203A}
+.profileMenu .logoutBtn{color:#FF5C6C}
+.profileHead{display:flex;gap:12px;align-items:center;padding:10px 12px 14px;border-bottom:1px solid #22304F;margin-bottom:8px}
+.profileHead small{color:#94A3B8;display:block}
+.profileAvatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#00C2A8,#0A8A7A);color:#03211D;display:flex;align-items:center;justify-content:center;font-weight:900}
+.profileDivider{height:1px;background:#22304F;margin:8px 0}
+/* Academy visuals + animated candles */
+.acadVisual{background:#0B1220;border:1px solid #22304F;border-radius:20px;padding:22px;margin:16px 0;text-align:center;overflow:hidden}
+.acadCaption{margin-top:16px;color:#94A3B8;font-size:13px}
+.candleDemo{display:flex;align-items:center;justify-content:center;gap:22px}
+.cdCol{display:flex;flex-direction:column;align-items:center;gap:8px}
+.cdLabel{font-weight:900;font-size:12px;letter-spacing:.5px}
+.cdCandle{width:44px;height:110px;border-radius:8px;position:relative;animation:candlePulse 1.6s ease-in-out infinite alternate}
+.cdCandle i{position:absolute;left:50%;top:-22px;width:3px;height:154px;transform:translateX(-50%);background:#CBD5E1;border-radius:99px;z-index:-1}
+.upC{background:#00D68F}.downC{background:#FF5C6C;animation-delay:.4s}
+@keyframes candlePulse{from{transform:scaleY(.72)}to{transform:scaleY(1.08)}}
+.cdArrow{font-size:26px;color:#64748B}
+.signalDemo{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.sigBox{border-radius:16px;padding:18px 8px;font-weight:900;font-size:18px}
+.sigBox span{display:block;font-size:11px;font-weight:600;margin-top:6px;opacity:.85}
+.buyBox{background:rgba(0,214,143,.15);color:#00D68F;border:1px solid #00D68F}
+.waitBox{background:rgba(148,163,184,.12);color:#CBD5E1;border:1px solid #475569}
+.sellBox{background:rgba(255,92,108,.14);color:#FF5C6C;border:1px solid #FF5C6C}
+.riskBar{height:16px;background:#16203A;border-radius:99px;overflow:hidden}
+.riskBar span{display:block;height:100%;background:linear-gradient(90deg,#00C2A8,#00D68F);border-radius:99px;animation:riskGrow 1.8s ease-in-out infinite alternate}
+@keyframes riskGrow{from{width:2%}to{width:9%}}
+.riskLabels{display:flex;justify-content:space-between;color:#94A3B8;font-size:12px;margin:8px 0 14px}
+.riskCards{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.riskCards div{background:#0F1930;border-radius:14px;padding:14px}
+.riskCards small{color:#64748B;display:block}
+.copyDemo{display:flex;gap:16px;align-items:center;text-align:left;justify-content:center}
+.bigAvatar{width:64px;height:64px;font-size:28px}
+.copyDemo small{color:#94A3B8;display:block;margin:4px 0 10px}
+.copyFlow{display:flex;gap:8px;align-items:center;color:#00C2A8;font-weight:700;font-size:13px}
+.acadDots{display:flex;gap:8px;justify-content:center;margin:16px 0}
+.acadDot{width:9px;height:9px;border-radius:50%;background:#22304F}
+.acadDot.active{background:#00C2A8;width:28px;border-radius:99px}
+.acadNav{display:flex;justify-content:space-between;align-items:center;gap:12px}
+/* HEADER — modern, profile always visible, responsive */
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.hLeft{display:flex;align-items:center;gap:12px;flex:1;min-width:0;flex-wrap:wrap}
+.hRight{display:flex;align-items:center;gap:10px;margin-left:auto;flex-shrink:0}
+.profileWrap{position:relative;flex-shrink:0}
+.userChip{white-space:nowrap}
+@media(max-width:1100px){
+  .symPill{display:none!important}
+}
+@media(max-width:760px){
+  header{padding:10px 12px;gap:10px}
+  .logo{font-size:19px;width:100%}
+  .tfHeader{order:2;flex:1;justify-content:space-between}
+  .tfHeader button{padding:8px 10px;flex:1}
+  .hRight{order:3;width:100%;justify-content:space-between}
+  .bal b{font-size:16px}
+  .iconBtn{padding:9px 11px}
+}
+@media(max-width:520px){
+  .iconBtn{font-size:0;padding:10px 12px}
+  .iconBtn:first-letter{font-size:16px}
+  .userChip{padding:9px 11px}
+  .signalDemo{grid-template-columns:1fr}
+}
+.gate{z-index:20000!important}#academyGate{z-index:21000!important}
+.tradeBar{z-index:900!important}
+body.gate-open .tradeBar,body.gate-open header{display:none!important}
+/* Header — account group always together */
+header{display:block!important;padding:12px 16px}
+.headerTop{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.accountBar{display:flex;align-items:center;gap:10px;margin-top:12px;background:#0F1930;border:1px solid #22304F;border-radius:16px;padding:10px}
+.accountBar .bal{margin-right:auto}
+.accountBar .userChip,.accountBar .iconBtn{white-space:nowrap;flex-shrink:0}
+@media(max-width:760px){
+  .tfHeader{order:2;width:100%;justify-content:space-between}
+  .tfHeader button{flex:1}
+  .symPill{display:none!important}
+  .accountBar{flex-wrap:wrap}
+  .accountBar .bal{width:100%;margin-right:0}
+  .accountBar .profileWrap,.accountBar .iconBtn{flex:1;text-align:center}
+  .userChip,.iconBtn{width:100%;text-align:center;justify-content:center}
+}
+/* Drawing tools */
+.chartArea{display:flex;gap:0}
+.drawToolbar{display:flex;flex-direction:column;gap:6px;background:#0F1930;border:1px solid #22304F;border-right:0;border-radius:16px 0 0 16px;padding:8px 6px;z-index:5}
+.drawBtn{width:40px;height:40px;border-radius:11px;border:1px solid transparent;background:transparent;color:#CBD5E1;font-size:17px;cursor:pointer}
+.drawBtn:hover{background:#16203A;color:#fff}
+.drawBtn.active{background:#00C2A8;color:#03211D;font-weight:900}
+.chartWrap{flex:1;position:relative}
+#drawCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none}
+.candleTimer{z-index:6}
+/* FINAL HEADER FIX — no overlap, profile with Wallet+Settings */
+header{
+  position:static!important;
+  height:auto!important;
+  width:100%!important;
+  box-sizing:border-box;
+  background:#0B1220;
+  border-bottom:1px solid #22304F;
+  padding:14px 16px!important;
+  margin:0!important;
+  z-index:100!important;
+}
+.headerTop{
+  display:flex!important;
+  align-items:center;
+  gap:14px;
+  flex-wrap:wrap;
+  width:100%;
+}
+.accountBar{
+  display:flex!important;
+  align-items:center;
+  gap:10px;
+  width:100%;
+  box-sizing:border-box;
+  margin-top:12px!important;
+  background:#0F1930;
+  border:1px solid #22304F;
+  border-radius:16px;
+  padding:10px!important;
+  position:relative;
+  z-index:101;
+}
+.accountBar .bal{margin-right:auto;min-width:130px}
+.profileWrap{position:relative!important;flex-shrink:0}
+.userChip{
+  position:static!important;
+  display:inline-flex!important;
+  align-items:center;
+  gap:6px;
+  white-space:nowrap;
+  cursor:pointer;
+  background:#16203A;
+  border:1px solid #22304F;
+  color:#fff;
+  padding:10px 14px;
+  border-radius:12px;
+  font-weight:700;
+}
+.profileMenu{
+  position:absolute!important;
+  top:calc(100% + 8px)!important;
+  right:0!important;
+  left:auto!important;
+  width:260px;
+  z-index:10000!important;
+}
+.layout{
+  margin-top:0!important;
+  padding-top:14px!important;
+  clear:both;
+}
+@media(max-width:760px){
+  .headerTop{gap:10px}
+  .logo{width:100%}
+  .tfHeader{width:100%;display:flex}
+  .tfHeader button{flex:1}
+  .symPill{display:none!important}
+  .accountBar{flex-wrap:wrap}
+  .accountBar .bal{width:100%;margin-right:0}
+  .accountBar .profileWrap{flex:1}
+  .accountBar .userChip{width:100%;justify-content:center;box-sizing:border-box}
+  .accountBar .iconBtn{flex:1;text-align:center}
+  .profileMenu{right:auto!important;left:0!important;width:min(260px,85vw)}
+}
+/* Welcome — modern */
+.welcomeCard{max-width:520px}
+.welcomeTitle{font-size:42px;line-height:1.05;letter-spacing:-1px;margin:18px 0 10px}
+.welcomeTitle span{color:#00C2A8}
+.welcomeSteps{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:20px 0}
+.welcomeSteps div{background:#0F1930;border:1px solid #22304F;border-radius:16px;padding:14px;text-align:center;position:relative}
+.welcomeSteps b{position:absolute;top:-9px;left:-6px;background:#00C2A8;color:#03211D;width:22px;height:22px;border-radius:50%;font-size:12px;display:flex;align-items:center;justify-content:center}
+.welcomeSteps span{font-weight:800;display:block;font-size:14px}
+.welcomeSteps small{color:#64748B;font-size:11px}
+.gate{z-index:20000!important}#academyGate{z-index:21000!important}
+body.gate-open .tradeBar,body.gate-open header{display:none!important}
+.welcomeCard{max-width:520px}
+.welcomeTitle{font-size:42px;line-height:1.05;margin:18px 0 10px}
+.welcomeTitle span{color:#00C2A8}
+.welcomeSteps{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:20px 0}
+.welcomeSteps div{background:#0F1930;border:1px solid #22304F;border-radius:16px;padding:14px;text-align:center;position:relative}
+.welcomeSteps b{position:absolute;top:-9px;left:-6px;background:#00C2A8;color:#03211D;width:22px;height:22px;border-radius:50%;font-size:12px;display:flex;align-items:center;justify-content:center}
+.welcomeSteps span{font-weight:800;display:block;font-size:14px}
+.welcomeSteps small{color:#64748B;font-size:11px}
+.gate{z-index:20000!important}#academyGate{z-index:21000!important}
+body.gate-open .tradeBar,body.gate-open header{display:none!important}
+/* AUTH / ACADEMY — fit screen, scrollable, nothing cut */
+.gate{
+  position:fixed!important;
+  inset:0!important;
+  overflow-y:auto!important;
+  overflow-x:hidden!important;
+  display:flex!important;
+  align-items:flex-start!important;
+  justify-content:center!important;
+  padding:20px 14px 28px!important;
+  box-sizing:border-box!important;
+  z-index:20000!important;
+  -webkit-overflow-scrolling:touch;
+}
+.gate.hidden{display:none!important}
+.gateCard,.welcomeCard,.acadCard{
+  margin:auto!important;
+  width:100%!important;
+  max-width:520px!important;
+  max-height:none!important;
+  overflow:visible!important;
+  box-sizing:border-box!important;
+  padding:26px 24px!important;
+}
+.logoBig{font-size:26px!important;line-height:1.1}
+.logoBig small{display:block;margin-top:4px}
+.welcomeTitle{font-size:36px!important;margin:14px 0 8px!important;line-height:1.05!important}
+.welcomeCard .muted{margin:0 0 14px}
+.welcomeCard label{margin:12px 0 6px!important;display:block}
+.welcomeCard input{padding:13px 14px!important;margin:0!important}
+.welcomeCard .tabs{margin:12px 0 4px}
+#authMsg{min-height:16px!important;margin:8px 0!important}
+#authBtn{padding:15px!important}
+.welcomeSteps{margin:18px 0 4px!important}
+.welcomeSteps div{padding:16px 8px 12px!important;overflow:visible!important}
+.welcomeSteps b{top:-10px!important;left:8px!important}
+@media(max-height:760px){
+  .welcomeTitle{font-size:32px!important}
+  .gateCard{padding:20px!important}
+  .welcomeCard input{padding:11px 13px!important}
+  .welcomeSteps div{padding:13px 6px 10px!important}
+}
+@media(max-width:480px){
+  .gate{padding:12px 10px 20px!important}
+  .gateCard{padding:20px 16px!important;border-radius:20px!important}
+  .welcomeTitle{font-size:32px!important}
+  .welcomeSteps{gap:7px!important}
+  .welcomeSteps span{font-size:12px!important}
+}
+.riskProfiles{display:grid;gap:10px;margin:18px 0}
+.riskCard{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:#0F1930;border:1px solid #22304F;color:#fff;border-radius:16px;padding:16px;cursor:pointer;width:100%}
+.riskCard span{font-size:22px}.riskCard b{font-size:17px}
+.riskCard small{color:#94A3B8}
+.riskCard em{color:#00C2A8;font-style:normal;font-size:12px;font-weight:700}
+.riskCard.active{border-color:#00C2A8;background:#0B2A2A;box-shadow:0 0 0 1px #00C2A8}
+.setupChecklist{display:grid;gap:8px;background:#0F1930;border:1px solid #22304F;border-radius:16px;padding:14px;margin:0 0 16px;font-weight:600;font-size:14px}
+#setupGate{z-index:22000!important}
+.firstGuide{position:fixed;left:12px;right:12px;bottom:86px;z-index:15000;background:#0F1930;border:1px solid #00C2A8;border-radius:18px;padding:14px;box-shadow:0 16px 40px rgba(0,0,0,.5)}
+.fgTitle{font-weight:900;margin-bottom:10px}
+.fgSteps{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.fgStep{background:#16223F;color:#94A3B8;padding:8px 10px;border-radius:999px;font-size:13px;font-weight:700}
+.fgStep.active{background:#00C2A8;color:#04201B}
+.fgBtns{display:flex;gap:8px;justify-content:flex-end}
+body.guide-insight .aiCard{outline:2px solid #00C2A8;outline-offset:2px}
+body.guide-draw .drawToolbar{outline:2px solid #00C2A8;outline-offset:2px;border-radius:14px}
+body.guide-trade .tradeBar{outline:2px solid #00C2A8;outline-offset:-2px}
+@media(min-width:900px){.firstGuide{left:auto;right:24px;width:420px;bottom:96px}}
+/* ===== NOKYEE MT5 STYLE — Phase 1 ===== */
+:root{--mt5NavH:64px}
+body{padding-bottom:var(--mt5NavH)}
+body.gate-open{padding-bottom:0}
+body.gate-open .mt5Nav,body.gate-open .mt5Screen{display:none!important}
+
+/* Bottom navigation like MT5 */
+.mt5Nav{
+  position:fixed;left:0;right:0;bottom:0;height:var(--mt5NavH);
+  background:#0D1528;border-top:1px solid #22304F;z-index:9500;
+  display:grid;grid-template-columns:repeat(5,1fr);
+  padding-bottom:env(safe-area-inset-bottom);
+}
+.mt5Nav button{
+  background:none;border:0;color:#8A95B2;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  font-family:Inter,sans-serif;font-size:11px;font-weight:700;padding:6px 2px;
+}
+.mt5Nav button span{font-size:20px;line-height:1}
+.mt5Nav button.active{color:#00C2A8}
+.mt5Nav button:active{background:#111A2E}
+
+/* BUY/SELL bar sits above MT5 nav, only on Charts */
+.tradeBar{bottom:var(--mt5NavH)!important}
+body:not(.mt5-charts) .tradeBar{display:none!important}
+.firstGuide{bottom:calc(var(--mt5NavH) + 86px)!important}
+.toast{bottom:calc(var(--mt5NavH) + 80px)!important}
+
+/* MT5 screens: Quotes / Trade / History / More */
+.mt5Screen{
+  position:fixed;inset:0;bottom:var(--mt5NavH);z-index:8000;
+  background:#0B1220;overflow-y:auto;-webkit-overflow-scrolling:touch;
+}
+.mt5Screen.hidden{display:none!important}
+.mt5Head{
+  position:sticky;top:0;z-index:2;background:#0D1528;
+  border-bottom:1px solid #22304F;padding:16px;
+  display:flex;align-items:center;gap:12px;
+}
+.mt5Head h2{margin:0;font-size:20px}
+.mt5Head small{color:#8A95B2;display:block}
+.mt5Head .spacer{margin-left:auto}
+.mt5Body{padding:14px 14px 28px;max-width:900px;margin:auto}
+.mt5Search{
+  width:100%;background:#0F1930;border:1px solid #22304F;color:#fff;
+  padding:13px 14px;border-radius:12px;margin:0 0 12px;font-size:14px;
+}
+
+/* Quotes like MT5 */
+.quoteHead,.quoteRow{
+  display:grid;grid-template-columns:1.2fr .9fr .9fr;gap:10px;align-items:center;
+}
+.quoteHead{color:#64748B;font-size:11px;font-weight:800;text-transform:uppercase;padding:8px 12px}
+.quoteRow{
+  background:#0F1930;border:1px solid #22304F;border-radius:14px;
+  padding:14px 12px;margin-bottom:8px;cursor:pointer;
+}
+.quoteRow:hover,.quoteRow.active{border-color:#00C2A8}
+.quoteRow b{font-size:15px}
+.quoteRow small{color:#64748B;display:block;font-size:11px;margin-top:2px}
+.quotePrice{font-family:'JetBrains Mono',monospace;text-align:right}
+.quotePrice b{font-size:15px}
+.quotePrice small{font-size:11px}
+.spread{color:#64748B;font-size:11px;text-align:right;font-family:'JetBrains Mono',monospace}
+
+/* Trade tab like MT5 */
+.tradeSummary{background:#0F1930;border:1px solid #22304F;border-radius:18px;padding:18px;margin-bottom:14px}
+.tradeSummary .rowLine{
+  display:flex;justify-content:space-between;padding:9px 0;
+  border-bottom:1px solid #16203A;font-size:14px;
+}
+.tradeSummary .rowLine:last-child{border-bottom:0}
+.tradeSummary .rowLine span{color:#8A95B2}
+.tradeSummary .rowLine b{font-family:'JetBrains Mono',monospace}
+.mt5Pos{
+  background:#0F1930;border:1px solid #22304F;border-left:4px solid #00D68F;
+  border-radius:14px;padding:14px;margin-bottom:10px;
+}
+.mt5Pos.sell{border-left-color:#FF5C6C}
+.mt5PosTop{display:flex;justify-content:space-between;gap:12px}
+.mt5Pos small{color:#8A95B2;line-height:1.7}
+.mt5Profit{font-family:'JetBrains Mono',monospace;font-weight:900;font-size:17px}
+.mt5SectionTitle{font-size:13px;letter-spacing:.6px;text-transform:uppercase;color:#8A95B2;margin:22px 0 10px}
+
+/* History like MT5 */
+.histRow{
+  display:flex;justify-content:space-between;gap:14px;
+  background:#0F1930;border:1px solid #22304F;border-radius:14px;
+  padding:14px;margin-bottom:8px;
+}
+.histRow small{color:#64748B;display:block;margin-top:3px;line-height:1.5}
+
+/* More / side menu items */
+.moreItem{
+  width:100%;display:flex;align-items:center;gap:14px;text-align:left;
+  background:#0F1930;border:1px solid #22304F;color:#fff;
+  border-radius:14px;padding:16px;margin-bottom:9px;cursor:pointer;
+  font-family:Inter,sans-serif;font-weight:700;font-size:15px;
+}
+.moreItem span{font-size:21px}
+.moreItem small{display:block;color:#8A95B2;font-weight:500;font-size:12px;margin-top:2px}
+.moreItem:hover{border-color:#00C2A8}
+.moreItem .chev{margin-left:auto;color:#64748B;font-size:18px}
+
+/* Chart screen cleaner on mobile */
+@media(max-width:900px){
+  .layout{padding-bottom:76px}
+  .right{margin-bottom:10px}
+  .quoteHead{display:none}
+  .quoteRow{grid-template-columns:1.15fr .85fr .85fr;padding:13px 10px}
+  .quotePrice b{font-size:13px}
+}
+@media(min-width:901px){
+  .mt5Nav{max-width:760px;left:50%;right:auto;transform:translateX(-50%);border:1px solid #22304F;border-bottom:0;border-radius:18px 18px 0 0}
+  .tradeBar{bottom:var(--mt5NavH)!important}
+}
+/* ===== NOKYEE MT5 — Phase 2 Order Panel ===== */
+/* Chart taller now that Positions panel removed */
+.layout{height:auto!important}
+.chartWrap{height:min(62vh,640px)!important;min-height:380px!important}
+@media(max-width:900px){.chartWrap{height:52vh!important;min-height:360px!important}}
+header{padding:10px 14px!important}
+.headerTop{gap:10px!important}
+.bal{padding:6px 12px!important}
+.chartHead{padding:8px 12px!important;flex-wrap:wrap}
+
+/* MT5 trade bar: SELL Bid | Stake | BUY Ask */
+.tradeBar{
+  display:grid!important;
+  grid-template-columns:1fr auto 1fr!important;
+  gap:10px!important;align-items:stretch!important;
+  padding:10px 12px!important;
+}
+.tradeBar .btn{
+  max-width:none!important;margin:0!important;
+  padding:10px 8px!important;border-radius:14px!important;
+  display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  line-height:1.1;
+}
+.tradeBar .btn b{font-size:17px;letter-spacing:.5px}
+.tradeBar .btn small{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:800;opacity:.95}
+.tradeBar .btn.green{background:#00B894!important;color:#fff!important}
+.tradeBar .btn.red{background:#E8435A!important;color:#fff!important}
+.tbSym{display:none!important}
+.orderMid{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  min-width:118px;
+}
+.orderMid small{color:#8A95B2;font-size:10px;font-weight:800;letter-spacing:.6px;text-transform:uppercase}
+.stakeStepper{display:flex;align-items:center;gap:6px}
+.stakeStepper button{
+  width:34px;height:38px;border-radius:10px;border:1px solid #22304F;
+  background:#16203A;color:#fff;font-size:19px;font-weight:900;cursor:pointer;
+}
+.stakeStepper button:active{background:#00C2A8;color:#03211D}
+.stakeStepper b{
+  min-width:52px;text-align:center;font-family:'JetBrains Mono',monospace;
+  font-size:17px;background:#0B1220;border:1px solid #22304F;
+  padding:8px 6px;border-radius:10px;cursor:pointer;
+}
+.orderMeta{color:#8A95B2;font-size:11px;font-family:'JetBrains Mono',monospace;white-space:nowrap}
+.orderMeta b{color:#fff}
+
+/* Order sheet (tap stake to open) */
+.orderSheet{
+  position:fixed;left:0;right:0;bottom:0;z-index:12000;
+  background:#0F1930;border-top:1px solid #00C2A8;
+  border-radius:24px 24px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));
+  box-shadow:0 -24px 60px rgba(0,0,0,.6);
+  max-width:640px;margin:auto;
+}
+.orderSheet.hidden{display:none!important}
+.orderSheet h3{margin:0;font-size:19px}
+.orderSheet .sub{color:#8A95B2;font-size:13px;margin:4px 0 16px}
+.orderGrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.orderGrid label{margin:0 0 6px}
+.orderGrid input{text-align:center;font-family:'JetBrains Mono',monospace;font-weight:800;font-size:16px}
+.stakePresets{display:flex;gap:8px;margin:14px 0;flex-wrap:wrap}
+.stakePresets button{
+  flex:1;background:#16203A;border:1px solid #22304F;color:#fff;
+  padding:11px 6px;border-radius:11px;font-weight:800;cursor:pointer;
+}
+.stakePresets button.active{background:#00C2A8;color:#03211D;border-color:#00C2A8}
+.orderBtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.orderBtns .btn{padding:16px 8px!important;border-radius:14px!important;display:flex;flex-direction:column;align-items:center;gap:3px}
+.orderBtns .btn b{font-size:17px}
+.orderBtns .btn small{font-family:'JetBrains Mono',monospace;font-weight:800}
+.sheetBackdrop{
+  position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:11900;
+}
+.sheetBackdrop.hidden{display:none!important}
+@media(max-width:520px){
+  .orderMid{min-width:104px}
+  .stakeStepper b{min-width:46px;font-size:15px}
+  .stakeStepper button{width:30px}
+  .tradeBar .btn b{font-size:15px}
+  .tradeBar .btn small{font-size:11px}
+  .orderGrid{grid-template-columns:1fr 1fr 1fr;gap:7px}
+}
+/* MT5 top order bar + Trade balance pill */
+.mt5TopBar{display:grid;grid-template-columns:1fr auto 1fr;gap:0;background:#0D1528;border-bottom:1px solid #22304F;position:sticky;top:0;z-index:50}
+.mt5TopBar .btn{border-radius:0!important;padding:9px 10px!important;display:flex;flex-direction:column;align-items:flex-start;gap:1px;line-height:1.1}
+.mt5TopBar .btn.green{align-items:flex-end;background:#00B894!important;color:#fff!important}
+.mt5TopBar .btn.red{background:#E8435A!important;color:#fff!important}
+.mt5TopBar .btn b{font-size:10px;letter-spacing:.6px}
+.mt5TopBar .btn small{font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:900}
+.lotMid{display:flex;align-items:center;gap:4px;padding:4px 8px;background:#0B1220}
+.lotMid button{background:none;border:0;color:#fff;font-size:17px;cursor:pointer;padding:6px 8px}
+.lotMid b{font-family:'JetBrains Mono',monospace;font-size:16px;min-width:44px;text-align:center;cursor:pointer}
+.tradeBalPill{background:#22304F;color:#fff!important;font-size:10px!important;font-weight:800;padding:2px 8px;border-radius:99px;font-family:'JetBrains Mono',monospace;line-height:1.4!important}
+.mt5Nav button.active .tradeBalPill{background:#00C2A8;color:#03211D!important}
+body:not(.mt5-charts) .mt5TopBar{display:none!important}
+/* Remove bottom BUY/SELL, keep top MT5 bar only */
+.tradeBar{display:none!important}
+.layout{padding-bottom:12px!important}
+.right{margin-bottom:12px!important}
+.firstGuide{bottom:calc(var(--mt5NavH) + 16px)!important}
+.toast{bottom:calc(var(--mt5NavH) + 16px)!important}
+body.guide-trade .mt5TopBar{outline:2px solid #00C2A8;outline-offset:-2px}
+.mt5TopBar{position:sticky;top:0;z-index:60}
+.mt5TopBar .btn{cursor:pointer}
+.lotMid b{padding:8px 4px}
+/* ===== NOKYEE Digits + 24/7 vs Weekday Separation ===== */
+.tradeTypeBar{
+  display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;
+  padding:8px;background:#0D1528;border-bottom:1px solid #22304F;
+  position:sticky;top:0;z-index:61;
+}
+.tradeTypeBar button{
+  border:1px solid #22304F;background:#16203A;color:#8A95B2;
+  border-radius:11px;padding:11px 4px;font-weight:800;font-size:13px;
+  cursor:pointer;font-family:Inter,sans-serif;
+}
+.tradeTypeBar button.active{background:#00C2A8;color:#03211D;border-color:#00C2A8}
+.tradeTypeBar button:disabled{opacity:.32;cursor:not-allowed}
+body:not(.mt5-charts) .tradeTypeBar{display:none!important}
+
+.digitsPanel{
+  background:#0B1220;color:#fff;padding:14px;
+  border-bottom:1px solid #22304F;
+}
+.digitsPanel.hidden{display:none!important}
+.digitCursor{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin:12px 0}
+.digitCell{
+  background:#16203A;border:2px solid #22304F;border-radius:12px;
+  padding:9px 0;text-align:center;cursor:pointer;transition:.15s;
+  -webkit-tap-highlight-color:transparent;
+}
+.digitCell b{display:block;font-size:18px;font-family:'JetBrains Mono',monospace}
+.digitCell small{color:#8A95B2;font-size:10px}
+.digitCell.live{
+  border-color:#00D68F;background:#063B2E;
+  transform:scale(1.09);box-shadow:0 0 14px rgba(0,214,143,.45);
+}
+.digitCell.barrier{border-color:#FFC24B}
+.digitCell.live.barrier{border-color:#FFC24B;box-shadow:0 0 14px rgba(255,194,75,.5)}
+.digitBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.digitBtns button{
+  border:0;border-radius:13px;padding:14px 8px;font-weight:900;
+  font-size:15px;cursor:pointer;color:#fff;font-family:Inter,sans-serif;
+}
+.digitBtns button:active{transform:scale(.98)}
+.digitBtns small{display:block;font-weight:600;opacity:.85;margin-top:3px}
+
+/* Closed weekday markets */
+.quoteRow[style*="opacity"],.market[style*="opacity"]{filter:grayscale(.6)}
+.mt5SectionTitle{clear:both}
+
+/* Mobile fit */
+@media(max-width:520px){
+  .tradeTypeBar button{font-size:12px;padding:10px 2px}
+  .digitCursor{gap:3px}
+  .digitCell{border-radius:9px;padding:7px 0}
+  .digitCell b{font-size:15px}
+  .digitCell small{font-size:9px}
+  .digitBtns button{font-size:13px;padding:12px 4px}
+  .digitsPanel{padding:11px 9px}
+  .chartWrap{height:44vh!important;min-height:320px!important}
+}

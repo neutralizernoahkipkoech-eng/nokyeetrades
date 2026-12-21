@@ -1,0 +1,603 @@
+app.html
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>NOKYEE TRADES — Learn First. Trade Smart.</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070D1A'/%3E%3Cpath d='M14 50V14l24 26V14' fill='none' stroke='%2300C2A8' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M38 22l12-10M42 12h8v8' fill='none' stroke='%2300D68F' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#070D1A">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+<script src="deriv-auth.js?v=13"></script>
+<link rel="stylesheet" href="style.css?v=13">
+<style>
+#chart a{display:none!important}
+.drawer{z-index:13000!important}.gate{z-index:20000!important}
+#orderSheet{z-index:14000!important}#sheetBackdrop{z-index:13900!important}
+.toast{z-index:15000!important}.tradeBar{display:none!important}
+.logoStackedWrap{text-align:center;margin:0 auto 16px}
+.logoStackedWrap svg{width:92px;height:92px;display:block;margin:0 auto 8px;filter:drop-shadow(0 10px 24px rgba(0,194,168,.35))}
+.logoWord{font-weight:900;font-size:30px;letter-spacing:.5px;color:#fff;line-height:1}
+.logoWord span{color:#00C2A8}
+.logoStackedWrap small{display:block;color:#94A3B8;font-size:10px;font-weight:800;letter-spacing:2.5px;margin-top:7px}
+.logoHeaderWrap{display:flex;align-items:center;gap:8px;cursor:pointer;flex-shrink:0}
+.logoHeaderWrap svg{width:36px;height:36px;display:block}
+.logoHeaderText{font-weight:900;font-size:16px;color:#fff;line-height:1;white-space:nowrap}
+.logoHeaderText span{color:#00C2A8}
+.logoHeaderText small{display:block;color:#64748B;font-size:7.5px;font-weight:800;letter-spacing:1.8px;margin-top:3px}
+@media(max-width:560px){.logoHeaderWrap svg{width:32px;height:32px}.logoHeaderText{font-size:14px}.logoWord{font-size:26px}.logoStackedWrap svg{width:80px;height:80px}}
+.tradeTypeBar{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;padding:8px;background:#0B1220}
+.tradeTypeBar button{border:1px solid #22304F;background:#16203A;color:#94A3B8;border-radius:10px;padding:11px 4px;font-weight:800;font-size:13px;cursor:pointer}
+.tradeTypeBar button.active{background:#00C2A8;color:#03211D;border-color:#00C2A8}
+.tradeTypeMarketBar{display:flex;gap:8px;align-items:center;padding:0 8px 8px;background:#0B1220}
+.tradeTypeMarketBar small{color:#8A95B2;font-weight:800;white-space:nowrap}
+.tradeTypeMarketBar select{margin:0;padding:10px}
+.digitsPanel{background:linear-gradient(180deg,#0B1220,#0D1830);color:#fff;padding:18px 14px;border-top:1px solid #22304F}
+.digitsWrap{position:relative;padding-bottom:28px}
+.digitCursor{display:grid;grid-template-columns:repeat(5,1fr);gap:24px 10px;margin:20px 0 0}
+.digitCell{position:relative;background:#16203A;border:2px solid #22304F;border-radius:50%;aspect-ratio:1;max-width:96px;width:100%;margin:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:.2s}
+.digitCell b{display:block;font-size:26px;line-height:1;font-family:'JetBrains Mono',monospace}
+.digitCell small{color:#94A3B8;font-size:11px;font-weight:700;margin-top:4px}
+.digitCell.live{border-color:#00D68F;background:#063B2E;transform:scale(1.1);box-shadow:0 0 22px rgba(0,214,143,.45)}
+.digitCell.barrier{border-color:#FFC107;box-shadow:0 0 0 3px rgba(255,193,7,.25)}
+.digitCell.live.barrier{border-color:#FFC107;box-shadow:0 0 22px rgba(0,214,143,.45),0 0 0 3px rgba(255,193,7,.3)}
+#digitMovingCursor{position:absolute;z-index:5;left:50%;top:0;opacity:0;color:#00D68F;font-size:18px;line-height:1;transform:translateX(-50%);transition:left .35s ease,top .35s ease,opacity .2s;text-shadow:0 0 12px rgba(0,214,143,.8);pointer-events:none;animation:digitBounce .55s infinite alternate}
+@keyframes digitBounce{from{margin-top:5px}to{margin-top:0}}
+@media(max-width:560px){.digitCell b{font-size:21px}.digitCursor{gap:24px 7px}}
+.digitStake{display:flex;align-items:center;gap:8px;margin:0 0 12px}
+.digitStake button{width:48px;height:48px;border:1px solid #22304F;background:#16203A;color:#fff;border-radius:12px;font-size:22px;font-weight:900;cursor:pointer}
+.digitStake input{margin:0;text-align:center;font-size:18px;font-weight:900;padding:12px}
+.digitBtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.digitBtns button{border:0;border-radius:16px;padding:22px 14px;font-weight:900;font-size:19px;cursor:pointer;color:#fff}
+.digitBtns small{display:block;font-weight:700;opacity:.9;margin-top:4px;font-size:13px}
+body.digits-mode .chartHead,body.digits-mode .chartArea,body.digits-mode aside.right,body.digits-mode #tfBar,body.digits-mode .symPill{display:none!important}
+body.digits-mode .layout{grid-template-columns:1fr!important}
+body.digits-mode .digitsPanel{min-height:64vh}
+.multiPanel{background:linear-gradient(180deg,#0B1220,#0D1830);color:#fff;padding:14px;border-top:1px solid #22304F}
+.multiPills{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.multiPills button{border:1px solid #22304F;background:#16203A;color:#94A3B8;border-radius:12px;padding:12px 4px;font-weight:900;font-size:15px;cursor:pointer}
+.multiPills button.active{background:#00C2A8;color:#03211D;border-color:#00C2A8}
+.multiGrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
+.multiGrid label{color:#94A3B8;font-weight:800;font-size:11px}
+.multiGrid input{margin:4px 0 0;text-align:center;font-weight:900;padding:12px 6px}
+.multiBtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.multiBtns button{border:0;border-radius:16px;padding:20px 14px;font-weight:900;font-size:19px;cursor:pointer;color:#fff}
+.multiBtns small{display:block;font-weight:700;opacity:.9;margin-top:4px;font-size:12px}
+body.multi-mode #tfBar,body.multi-mode .drawToolbar,body.multi-mode .candleTimer,body.multi-mode aside.right{display:none!important}
+body.multi-mode .layout{grid-template-columns:1fr!important}
+</style>
+</head><body class="mt5-charts">
+
+<div id="loginGate" class="gate"><div class="gateCard welcomeCard">
+<div class="logoStackedWrap"><svg viewBox="0 0 64 64" aria-label="NOKYEE TRADES"><defs><linearGradient id="lg1" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#00C2A8"/><stop offset="1" stop-color="#00D68F"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="#0B1220" stroke="#22304F"/><path d="M15 50V15l23 25V15" fill="none" stroke="url(#lg1)" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 23l11-9M42 14h7v7" fill="none" stroke="#00D68F" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="logoWord">NOKYEE <span>TRADES</span></div><small>LEARN FIRST • TRADE SMART</small></div>
+<h1 class="welcomeTitle" id="authTitle">Learn first.<br><span>Trade smart.</span></h1>
+<p class="muted">Academy first, then $10,000 Demo. Switch to Real inside trading when ready.</p>
+<div class="tabs"><button class="tab authTab active" onclick="setAuthMode('register',this)">Create Account</button><button class="tab authTab" onclick="setAuthMode('login',this)">Login</button></div>
+<div id="nameField"><label>Full Name</label><input id="loginName" placeholder="e.g. Noah Kiprop" autocomplete="name"></div>
+<label>Email</label><input id="loginEmail" type="email" placeholder="you@email.com" autocomplete="email">
+<label>Password</label><input id="loginPass" type="password" placeholder="Minimum 6 characters" autocomplete="current-password" onkeydown="if(event.key==='Enter')startJourney()">
+<select id="loginBal" class="hidden"><option value="10000" selected>$10,000</option></select>
+<p id="authMsg" style="min-height:20px;font-size:13px;font-weight:600"></p>
+<button id="authBtn" class="btn teal big" onclick="startJourney()">Start Academy →</button>
+<div class="welcomeSteps"><div><b>1</b><span>🎓 Academy</span><small>Candles • Risk</small></div><div><b>2</b><span>💰 $10,000 Demo</span><small>Practice</small></div><div><b>3</b><span>📈 Trade</span><small>Demo ⇄ Real</small></div></div>
+</div></div>
+
+<div id="academyGate" class="gate hidden"><div class="gateCard acadCard">
+<div class="logoStackedWrap"><svg viewBox="0 0 64 64" aria-label="NOKYEE ACADEMY"><defs><linearGradient id="lg2" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#00C2A8"/><stop offset="1" stop-color="#00D68F"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="#0B1220" stroke="#22304F"/><path d="M15 50V15l23 25V15" fill="none" stroke="url(#lg2)" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 23l11-9M42 14h7v7" fill="none" stroke="#00D68F" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="logoWord">NOKYEE <span>ACADEMY</span></div><small>LEARN FIRST • TRADE SMART</small></div>
+<div id="academyBody"></div>
+<button class="skipBtn" onclick="skipAcademy()">Skip for now →</button>
+</div></div>
+
+<div id="setupGate" class="gate hidden"><div class="gateCard welcomeCard">
+<div class="logoStackedWrap"><svg viewBox="0 0 64 64" aria-label="NOKYEE TRADES"><defs><linearGradient id="lg3" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#00C2A8"/><stop offset="1" stop-color="#00D68F"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="#0B1220" stroke="#22304F"/><path d="M15 50V15l23 25V15" fill="none" stroke="url(#lg3)" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 23l11-9M42 14h7v7" fill="none" stroke="#00D68F" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="logoWord">NOKYEE <span>TRADES</span></div><small>ALMOST READY</small></div>
+<h1 class="welcomeTitle">Choose your<br><span>risk profile.</span></h1>
+<p class="muted">Your $10,000 Demo is ready. Choose stake size. You can change anytime in trading.</p>
+<div class="riskProfiles">
+<button class="riskCard" onclick="selectRiskProfile('conservative',this)"><span>🛡️</span><b>Conservative</b><small>Stake $2 • TP $4 • SL $2</small><em>Best for beginners</em></button>
+<button class="riskCard active" onclick="selectRiskProfile('balanced',this)"><span>⚖️</span><b>Balanced</b><small>Stake $5 • TP $10 • SL $5</small><em>Recommended</em></button>
+<button class="riskCard" onclick="selectRiskProfile('aggressive',this)"><span>🔥</span><b>Aggressive</b><small>Stake $10 • TP $20 • SL $10</small><em>Higher risk</em></button>
+</div>
+<div class="setupChecklist"><div>✅ Academy complete</div><div>✅ $10,000 Demo account</div><div>✅ Risk management set</div></div>
+<button class="btn teal big" onclick="finishSetup()">Enter Trading →</button>
+<small class="muted" style="display:block;text-align:center;margin-top:10px">Demo first. Switch to Real inside trading when ready.</small>
+</div></div>
+
+<div id="settingsDrawer" class="drawer hidden"><div class="drawerHead"><h3>⚙️ Settings</h3><button class="x" onclick="toggleSettings()">✕</button></div><div class="drawerBody">
+<h4>📊 Choose Market</h4><div id="markets"></div>
+<h4>👥 Copy NOKYEE <span class="proBadge">OFFICIAL</span></h4>
+<p class="muted small">Copy the official NOKYEE trader automatically. You control stake & risk.</p>
+<div class="copySettings"><div><label>Stake per copy ($)</label><input id="copyStake" type="number" value="2" min="1"></div><div><label>Max loss / day ($)</label><input id="copyMaxLoss" type="number" value="10" min="1"></div></div>
+<div id="copyTraders"></div>
+<div id="copyLog" class="copyLog"><small class="muted">No copy activity yet. Start copying NOKYEE above.</small></div>
+<h4>👤 Account</h4>
+<div class="setRow"><span>Mode</span><span><button class="btn dark smallBtn active" id="demoBtn" onclick="switchDemo()">Demo</button> <button class="btn dark smallBtn" id="realBtn" onclick="switchReal()">Real</button></span></div>
+<div class="setRow"><span>Deriv Real</span><button class="btn teal smallBtn" onclick="connectWithDerivOAuth()">Login with Deriv</button></div>
+<div class="setRow"><span>Academy</span><button class="btn dark smallBtn" onclick="toggleSettings();resetAcademy()">🎓 Replay Academy</button></div>
+<div class="setRow"><span>Risk Profile</span><button class="btn dark smallBtn" onclick="toggleSettings();showSetup()">🛡️ Change Risk</button></div>
+<div class="setRow"><span>Reset Demo</span><button class="btn teal smallBtn" onclick="resetDemo()">Reset to $10,000</button></div>
+</div></div>
+
+<div id="walletDrawer" class="drawer hidden"><div class="drawerHead"><h3>💰 Wallet & Portfolio</h3><button class="x" onclick="toggleWallet()">✕</button></div><div class="drawerBody" id="walletBody"></div></div>
+
+<header><div class="headerTop">
+<div class="logoHeaderWrap" onclick="location.href='index.html'"><svg viewBox="0 0 64 64" aria-label="NOKYEE TRADES"><defs><linearGradient id="lg4" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#00C2A8"/><stop offset="1" stop-color="#00D68F"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="#0B1220" stroke="#22304F"/><path d="M15 50V15l23 25V15" fill="none" stroke="url(#lg4)" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 23l11-9M42 14h7v7" fill="none" stroke="#00D68F" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="logoHeaderText">NOKYEE <span>TRADES</span><small>LEARN FIRST • TRADE SMART</small></div></div>
+<div class="tfGroup tfHeader" id="tfBar"><button data-tf="60">1m</button><button data-tf="300">5m</button><button data-tf="900">15m</button><button data-tf="3600" class="active">1H</button><button data-tf="14400">4H</button><button data-tf="86400">1D</button></div>
+<div class="symPill"><b id="symName">EUR/USD</b><span id="symChange" class="up">+0.00%</span><span id="topPrice">—</span></div>
+<div class="bal" style="margin-left:auto"><small id="modeLabel">DEMO • USD</small><b id="balance">$10,000.00</b></div>
+<span id="userChip" class="hidden">Guest</span>
+</div></header>
+
+<div class="layout"><main>
+<div class="tradeTypeBar">
+<button id="tt-mt5" class="active" onclick="setTradeType('mt5')">📈 MT5</button>
+<button id="tt-digits" onclick="setTradeType('digits')">🔢 Digits</button>
+<button id="tt-multi" onclick="setTradeType('multi')">💥 Multiplier</button>
+</div>
+<div class="tradeTypeMarketBar">
+<small id="tradeTypeLabel">📈 MT5 Markets</small>
+<select id="tradeTypeMarket" onchange="switchTradeTypeMarket(this.value)"></select>
+</div>
+<div class="mt5TopBar" id="mt5TopBar">
+<button class="btn red" onclick="placeTrade('SELL')"><b>SELL</b><small id="topSellPrice">—</small></button>
+<div class="lotMid"><button onclick="stepLot(-1)">⌄</button><b id="lotSize" onclick="openOrderSheet()">0.01</b><button onclick="stepLot(1)">⌃</button></div>
+<button class="btn green" onclick="placeTrade('BUY')"><b>BUY</b><small id="topBuyPrice">—</small></button>
+</div>
+
+<div id="digitsPanel" class="digitsPanel hidden">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<div><b id="digitSym" style="font-size:19px">Volatility 100</b><br><small style="color:#94A3B8">Last digit • Tap circle = barrier</small></div>
+<div style="text-align:right"><b id="digitPrice" style="font-family:monospace;font-size:24px">—</b><br><small id="digitStatus" style="color:#00D68F;font-weight:800">● LIVE</small></div>
+</div>
+<div class="digitsWrap" id="digitsWrap">
+<div class="digitCursor" id="digitCursor"></div>
+<div id="digitMovingCursor">▲</div>
+</div>
+<label style="color:#94A3B8;font-weight:800;font-size:12px">STAKE (USD)</label>
+<div class="digitStake">
+<button onclick="stepDigitStake(-1)">−</button>
+<input id="digitStake" type="number" value="5" min="1" oninput="digitStakeChanged()">
+<button onclick="stepDigitStake(1)">+</button>
+</div>
+<div class="digitBtns">
+<button style="background:linear-gradient(135deg,#00D68F,#00A896)" onclick="placeDigitTrade('OVER',digitBarrier)">▲ OVER <span class="barrierVal">5</span><small id="payOver">Payout —</small></button>
+<button style="background:linear-gradient(135deg,#FF5C6C,#E8435A)" onclick="placeDigitTrade('UNDER',digitBarrier)">▼ UNDER <span class="barrierVal">5</span><small id="payUnder">Payout —</small></button>
+</div>
+<p style="color:#94A3B8;font-size:13px;text-align:center;margin:14px 0 0" id="digitMsg">Result after 5 ticks</p>
+</div>
+
+<div class="chartHead"><span><b id="chartSym">EURUSD</b> • <span id="candleInfo" class="muted"></span></span><span class="hl">High <b id="dayHigh">—</b></span><span class="hl">Low <b id="dayLow">—</b></span><span id="liveDot" class="liveDot">🟢 LIVE</span></div>
+<div class="chartArea">
+<div class="drawToolbar">
+<button class="drawBtn active" onclick="setDrawTool('cursor',this)">🖱️</button>
+<button class="drawBtn" onclick="setDrawTool('line',this)">╱</button>
+<button class="drawBtn" onclick="setDrawTool('arrow',this)">↗</button>
+<button class="drawBtn" onclick="setDrawTool('rect',this)">▭</button>
+<button class="drawBtn" onclick="setDrawTool('hline',this)">—</button>
+<button class="drawBtn" onclick="undoDrawing()">↩</button>
+<button class="drawBtn" onclick="clearDrawings()">🗑️</button>
+</div>
+<div class="chartWrap"><div id="chart"></div><canvas id="drawCanvas"></canvas><div class="candleTimer"><span>Next candle in</span><b id="candleCountdown">--:--</b></div></div>
+</div>
+
+<div id="multiPanel" class="multiPanel hidden">
+<div class="multiPills" id="multiPills">
+<button data-mult="20" onclick="setMultiplier(20)">x20</button>
+<button data-mult="50" onclick="setMultiplier(50)">x50</button>
+<button data-mult="100" class="active" onclick="setMultiplier(100)">x100</button>
+<button data-mult="200" onclick="setMultiplier(200)">x200</button>
+</div>
+<div class="multiGrid">
+<div><label>STAKE $</label><input id="multiStake" type="number" value="5" min="1" oninput="multiChanged()"></div>
+<div><label>TAKE PROFIT $</label><input id="multiTp" type="number" value="10" min="0" oninput="multiChanged()"></div>
+<div><label>STOP LOSS $</label><input id="multiSl" type="number" value="5" min="0" oninput="multiChanged()"></div>
+</div>
+<div class="multiBtns">
+<button style="background:linear-gradient(135deg,#00D68F,#00A896)" onclick="placeTrade('BUY')">▲ UP<small id="multiUpPrice">—</small></button>
+<button style="background:linear-gradient(135deg,#FF5C6C,#E8435A)" onclick="placeTrade('SELL')">▼ DOWN<small id="multiDownPrice">—</small></button>
+</div>
+<p style="color:#94A3B8;font-size:13px;text-align:center;margin:12px 0 0" id="multiMsg">Multiplier x100 • TP $10 • SL $5</p>
+</div>
+
+<div class="hidden">
+<b id="priceLine"></b><b id="equityLine"></b><b id="winRate"></b><b id="totalTrades">0</b><b id="totalProfit"></b><span id="openCount"></span>
+<div id="positions"></div><div id="history"></div>
+<b id="orderStake">$5</b><span id="orderMeta"></span><span id="sellPrice"></span><span id="buyPrice"></span>
+<span id="tradeBarPrice"></span><span id="tradeBarText"></span>
+</div>
+</main>
+
+<aside class="right">
+<div class="aiCard"><div class="aiTop"><h3>Market Insight</h3><span class="badge" id="aiBadge">LIVE</span></div>
+<div class="sigRow"><div id="aiSignal" class="sig wait">WAIT</div><div class="sigMeta"><span id="aiConfBig">—</span><small>Confidence</small></div></div>
+<div id="aiReason">Waiting for candles…</div><div class="confBar"><div id="confFill"></div></div>
+<div class="aiStats"><span>Conf <b id="aiConf">—</b></span><span>RSI <b id="aiRsi">—</b></span><span>Trend <b id="aiTrend">—</b></span></div></div>
+<div class="ticket"><h3>Risk — TP / SL</h3><p class="muted small">Set risk before you trade. Applies to next trade.</p>
+<label>Stake (USD) <span id="stakePct" class="muted">1%</span></label><input id="stake" type="number" value="5" min="1" oninput="updateRisk();syncOrderBar()">
+<input type="range" id="stakeSlider" min="1" max="50" value="1" oninput="stakeFromSlider(this.value);syncOrderBar()">
+<div class="row"><div><label>Take Profit ($)</label><input id="tp" type="number" value="10" oninput="updateRisk();syncOrderBar()"></div><div><label>Stop Loss ($)</label><input id="sl" type="number" value="5" oninput="updateRisk();syncOrderBar()"></div></div>
+<label>Multiplier</label><select id="multiplier"><option value="20">x20</option><option value="50">x50</option><option value="100" selected>x100</option><option value="200">x200</option></select>
+<div class="riskBox"><div><small>Risk</small><b id="riskVal" class="down">-$5</b></div><div><small>Reward</small><b id="rewardVal" class="up">+$10</b></div><div><small>R:R</small><b>1:2</b></div></div>
+<p id="tradeMsg"><small>Draw your analysis, check Insight, then BUY or SELL.</small></p></div>
+</aside></div>
+
+<section id="screen-quotes" class="mt5Screen hidden">
+<div class="mt5Head"><div><h2>Quotes</h2><small id="quotesSub">Tap symbol to open</small></div><div class="spacer"></div><span class="livePill" id="quotesLive">● LIVE</span></div>
+<div class="mt5Body">
+<input class="mt5Search" id="quoteSearch" placeholder="🔍 Search symbol... e.g. EUR, Gold, US 500" oninput="renderQuotes()">
+<div class="quoteHead"><span>Symbol</span><span style="text-align:right">Bid</span><span style="text-align:right">Ask</span></div>
+<div id="quotesList"></div>
+</div></section>
+
+<section id="screen-trade" class="mt5Screen hidden">
+<div class="mt5Head"><div><h2>Trade</h2><small id="tradeSub">DEMO • USD</small></div><div class="spacer"></div><button class="btn teal smallBtn" onclick="showMt5('charts')">+ New Trade</button></div>
+<div class="mt5Body"><div class="tradeSummary" id="tradeSummary"></div>
+<div class="mt5SectionTitle">Positions</div><div id="mt5Positions"></div>
+<button class="btn red big" onclick="closeAllPositions();renderMt5Trade()">Close All Positions</button>
+</div></section>
+
+<section id="screen-history" class="mt5Screen hidden">
+<div class="mt5Head"><div><h2>History</h2><small>Closed trades & transactions • Nairobi EAT</small></div></div>
+<div class="mt5Body"><div class="tradeSummary" id="historySummary"></div>
+<div class="mt5SectionTitle">Transactions</div><div id="mt5History"></div>
+</div></section>
+
+<section id="screen-more" class="mt5Screen hidden">
+<div class="mt5Head"><div><h2 id="moreName">NOKYEE TRADES</h2><small id="moreSub">DEMO • $10,000</small></div></div>
+<div class="mt5Body">
+<button class="moreItem" onclick="showMt5('trade')"><span>💼</span><div>Trade<small>Balance, equity, positions</small></div><span class="chev">›</span></button>
+<button class="moreItem" onclick="toggleWallet()"><span>💰</span><div>Wallet & Portfolio<small>Deposit, withdraw, P&L</small></div><span class="chev">›</span></button>
+<button class="moreItem" onclick="toggleSettings()"><span>⚙️</span><div>Settings<small>Markets, mode, Deriv Real</small></div><span class="chev">›</span></button>
+<button class="moreItem" onclick="resetAcademy()"><span>🎓</span><div>Academy<small>Replay 5 lessons</small></div><span class="chev">›</span></button>
+<button class="moreItem" onclick="showSetup()"><span>🛡️</span><div>Risk Profile<small>Conservative / Balanced / Aggressive</small></div><span class="chev">›</span></button>
+<button class="moreItem" onclick="toggleSettings()"><span>👥</span><div>Copy NOKYEE<small>Official copy trading</small></div><span class="chev">›</span></button>
+<button class="moreItem" onclick="switchReal()"><span>🔴</span><div>Switch to Real<small id="realSub">Deriv account</small></div><span class="chev">›</span></button>
+<button class="moreItem" onclick="switchDemo()"><span>🟢</span><div>Switch to Demo<small>$10,000 practice</small></div><span class="chev">›</span></button>
+<button class="moreItem" onclick="location.href='index.html'"><span>🌐</span><div>Landing Page<small>About NOKYEE</small></div><span class="chev">›</span></button>
+<button class="moreItem" onclick="resetDemo()"><span>🔄</span><div>Reset Demo<small>Back to $10,000</small></div><span class="chev">›</span></button>
+<button class="moreItem" onclick="logoutToGate()"><span>🚪</span><div style="color:#FF5C6C">Logout<small>Back to login</small></div><span class="chev">›</span></button>
+</div></section>
+
+<div id="firstTradeGuide" class="firstGuide hidden">
+<div class="fgTitle">🎯 Your First Demo Trade</div>
+<div class="fgSteps"><span id="fg1" class="fgStep active">1️⃣ Check Insight</span><span id="fg2" class="fgStep">2️⃣ Draw analysis</span><span id="fg3" class="fgStep">3️⃣ BUY / SELL</span></div>
+<div class="fgBtns"><button class="btn dark smallBtn" onclick="guideNext()">Next →</button><button class="btn teal smallBtn" onclick="hideGuide()">Got it ✕</button></div>
+</div>
+
+<div id="sheetBackdrop" class="sheetBackdrop hidden" onclick="closeOrderSheet()"></div>
+<div id="orderSheet" class="orderSheet hidden">
+<h3 id="orderTitle">EUR/USD</h3><p class="sub" id="orderSub">Market Execution • Demo</p>
+<div class="orderGrid">
+<div><label>Stop Loss ($)</label><input id="sheetSl" type="number" min="0" value="5" oninput="sheetToRisk()"></div>
+<div><label>Stake ($)</label><input id="sheetStake" type="number" min="1" value="5" oninput="sheetToRisk()"></div>
+<div><label>Take Profit ($)</label><input id="sheetTp" type="number" min="0" value="10" oninput="sheetToRisk()"></div>
+</div>
+<div class="stakePresets" id="stakePresets">
+<button onclick="setStakePreset(2,this)">$2</button><button onclick="setStakePreset(5,this)">$5</button><button onclick="setStakePreset(10,this)">$10</button><button onclick="setStakePreset(20,this)">$20</button><button onclick="setStakePreset(50,this)">$50</button>
+</div>
+<div class="orderBtns">
+<button class="btn red" onclick="closeOrderSheet();placeTrade('SELL')"><b>SELL</b><small id="sheetSellPrice">—</small></button>
+<button class="btn green" onclick="closeOrderSheet();placeTrade('BUY')"><b>BUY</b><small id="sheetBuyPrice">—</small></button>
+</div>
+<button class="btn dark big" onclick="closeOrderSheet()">Cancel</button>
+</div>
+
+<nav class="mt5Nav" id="mt5Nav">
+<button data-screen="quotes" onclick="showMt5('quotes')"><span>⇅</span>Quotes</button>
+<button data-screen="charts" class="active" onclick="showMt5('charts')"><span>📈</span>Charts</button>
+<button data-screen="trade" onclick="showMt5('trade')"><span>💼</span>Trade<span class="tradeBalPill" id="tradeBalPill">10,000.00</span></button>
+<button data-screen="history" onclick="showMt5('history')"><span>🕘</span>History</button>
+<button data-screen="more" onclick="showMt5('more')"><span>☰</span>More</button>
+</nav>
+<div id="toast" class="toast hidden"></div>
+
+<script src="trading.js?v=13"></script>
+<script src="academy.js?v=13"></script>
+<script src="drawing.js?v=13"></script>
+<script>
+var mt5Screen="charts",tradeType="mt5",digitBarrier=5;
+function ttDigits(id){return /^R_/.test(id)||id==="stpRNG"||/^JD/.test(id);}
+function ttSynthetic(id){return /^R_/.test(id)||/^(BOOM|CRASH|JD)/.test(id)||id==="stpRNG";}
+function tt24(id){return !(id.indexOf("frx")===0||id.indexOf("OTC_")===0);}
+function ttOpen(id){
+  if(tt24(id))return true;
+  var n=new Date(),d=n.getUTCDay(),h=n.getUTCHours();
+  return !(d===6||(d===0&&h<22)||(d===5&&h>=22));
+}
+function ttMarkets(){
+  if(tradeType==="digits")return MARKETS.filter(function(m){return ttDigits(m.id);});
+  if(tradeType==="multi")return MARKETS.filter(function(m){return tt24(m.id)&&!/^R_/.test(m.id);});
+  return MARKETS.filter(function(m){return !ttSynthetic(m.id);});
+}
+function ttDefault(t){
+  if(t==="digits")return "R_100";
+  if(t==="multi")return "BOOM1000";
+  var list=MARKETS.filter(function(m){return !ttSynthetic(m.id);});
+  var eur=list.filter(function(m){return m.id==="frxEURUSD";})[0];
+  return eur?eur.id:(list[0]?list[0].id:"BOOM1000");
+}
+function setTradeType(t){
+  tradeType=t;
+  if(!ttMarkets().some(function(m){return m.id===symbol;})){
+    switchMarket(ttDefault(t));
+  }
+  syncTradeType();syncOrderBar();
+  showToast((t==="digits"?"🔢 Digits":t==="multi"?"💥 Multiplier":"📈 MT5")+" • "+getMarket().name,true);
+}
+function switchTradeTypeMarket(id){switchMarket(id);syncOrderBar();syncTradeType();}
+function syncTradeType(){
+  ["mt5","digits","multi"].forEach(function(t){
+    var b=document.getElementById("tt-"+t);
+    if(b){b.classList.toggle("active",t===tradeType);b.disabled=false;}
+  });
+  document.body.classList.toggle("digits-mode",tradeType==="digits");
+  document.body.classList.toggle("multi-mode",tradeType==="multi");
+  document.getElementById("digitsPanel").classList.toggle("hidden",tradeType!=="digits");
+  document.getElementById("multiPanel").classList.toggle("hidden",tradeType!=="multi");
+  document.getElementById("mt5TopBar").style.display=tradeType==="mt5"?"":"none";
+  var labels={mt5:"📈 MT5 Markets",digits:"🔢 Digits Markets",multi:"💥 Multiplier Markets"};
+  document.getElementById("tradeTypeLabel").textContent=labels[tradeType];
+  document.getElementById("tradeTypeMarket").innerHTML=ttMarkets().map(function(m){
+    return '<option value="'+m.id+'"'+(m.id===symbol?" selected":"")+'>'+m.name+(!ttOpen(m.id)?" • CLOSED Mon 01:00 EAT":"")+'</option>';
+  }).join("");
+  if(typeof setChartMode==="function")setChartMode(tradeType==="multi"?"line":"candle");
+  if(tradeType==="digits")renderDigits();
+  if(tradeType==="multi")renderMulti();
+  if(tradeType!=="digits"){
+    setTimeout(function(){if(typeof fitChart==="function")fitChart();},80);
+    setTimeout(function(){if(typeof fitChart==="function")fitChart();},350);
+  }
+}
+function setMultiplier(v){
+  document.getElementById("multiplier").value=String(v);
+  renderMulti();
+  if(typeof updateMultiLines==="function")updateMultiLines();
+}
+function multiChanged(){
+  document.getElementById("stake").value=document.getElementById("multiStake").value;
+  document.getElementById("tp").value=document.getElementById("multiTp").value;
+  document.getElementById("sl").value=document.getElementById("multiSl").value;
+  updateRisk();renderMulti();
+  if(typeof updateMultiLines==="function")updateMultiLines();
+}
+function renderMulti(){
+  var mult=document.getElementById("multiplier").value||100;
+  document.querySelectorAll("#multiPills button").forEach(function(b){
+    b.classList.toggle("active",b.dataset.mult===String(mult));
+  });
+  document.getElementById("multiStake").value=document.getElementById("stake").value||5;
+  document.getElementById("multiTp").value=document.getElementById("tp").value||10;
+  document.getElementById("multiSl").value=document.getElementById("sl").value||5;
+  document.getElementById("multiUpPrice").textContent=fmt(lastPrice);
+  document.getElementById("multiDownPrice").textContent=fmt(lastPrice);
+  document.getElementById("multiMsg").textContent=(mode==="real"?"🔴 REAL • ":"")+"Multiplier x"+mult+" • Stake $"+document.getElementById("multiStake").value+" • TP $"+document.getElementById("multiTp").value+" • SL $"+document.getElementById("multiSl").value;
+}
+function setDigitBarrier(d){digitBarrier=d;renderDigits();}
+function digitStakeChanged(){
+  document.getElementById("stake").value=document.getElementById("digitStake").value;
+  updateRisk();renderDigits();
+}
+function stepDigitStake(dir){
+  var v=Math.max(1,(parseFloat(document.getElementById("digitStake").value)||5)+dir);
+  document.getElementById("digitStake").value=v;digitStakeChanged();
+}
+function renderDigits(){
+  var box=document.getElementById("digitCursor");if(!box)return;
+  var stats=typeof digitStats==="function"?digitStats():[0,0,0,0,0,0,0,0,0,0];
+  var ld=typeof lastDigit!=="undefined"?lastDigit:null;
+  var pd=typeof pendingDigit!=="undefined"?pendingDigit:null;
+  var h="";
+  for(var d=0;d<=9;d++){
+    h+='<div class="digitCell'+(d===ld?" live":"")+(d===digitBarrier?" barrier":"")+'" onclick="setDigitBarrier('+d+')"><b>'+d+'</b><small>'+stats[d]+'%</small></div>';
+  }
+  box.innerHTML=h;
+  var cursor=document.getElementById("digitMovingCursor");
+  var liveCell=box.querySelector(".digitCell.live");
+  if(cursor&&liveCell){
+    cursor.style.left=(liveCell.offsetLeft+liveCell.offsetWidth/2)+"px";
+    cursor.style.top=(liveCell.offsetTop+liveCell.offsetHeight+3)+"px";
+    cursor.style.opacity="1";
+  }else if(cursor)cursor.style.opacity="0";
+  document.querySelectorAll(".barrierVal").forEach(function(e){e.textContent=digitBarrier;});
+  document.getElementById("digitSym").textContent=getMarket().name;
+  document.getElementById("digitPrice").textContent=fmt(lastPrice);
+  document.getElementById("digitStatus").textContent=(mode==="real"?"🔴 REAL • ":"")+"● LIVE • "+(typeof nairobiNow==="function"?nairobiNow()+" EAT":"");
+  document.getElementById("digitStake").value=document.getElementById("stake").value||5;
+  if(typeof digitPayout==="function"){
+    document.getElementById("payOver").textContent="Payout "+digitPayout("OVER",digitBarrier).toFixed(2)+"x";
+    document.getElementById("payUnder").textContent="Payout "+digitPayout("UNDER",digitBarrier).toFixed(2)+"x";
+  }
+  document.getElementById("digitMsg").textContent=pd
+    ?("⏳ "+(pd.real?"REAL ":"")+pd.type+" "+pd.barrier+" • "+pd.ticksLeft+" ticks left")
+    :("Stake $"+(document.getElementById("stake").value||5)+" • Result after 5 ticks • Last digit: "+(ld===null?"—":ld));
+}
+window.addEventListener("resize",function(){if(tradeType==="digits")renderDigits();});
+function showMt5(name){
+  mt5Screen=name;
+  ["quotes","trade","history","more"].forEach(function(s){
+    var elx=document.getElementById("screen-"+s);
+    if(elx)elx.classList.toggle("hidden",s!==name);
+  });
+  document.body.classList.toggle("mt5-charts",name==="charts");
+  document.querySelectorAll("#mt5Nav button").forEach(function(b){b.classList.toggle("active",b.dataset.screen===name);});
+  if(name==="quotes")renderQuotes();
+  if(name==="trade")renderMt5Trade();
+  if(name==="history")renderMt5History();
+  if(name==="more")renderMt5More();
+  if(name==="charts"&&tradeType!=="digits")syncTradeType();
+  if(name==="charts"&&tradeType==="digits")setTimeout(renderDigits,60);
+  window.scrollTo(0,0);
+}
+function spreadFor(m){return m.price*0.0002;}
+function bidAsk(){
+  var sp=spreadFor(getMarket());
+  return{bid:lastPrice-sp/2,ask:lastPrice+sp/2,spread:sp};
+}
+function renderQuotes(){
+  var box=document.getElementById("quotesList");if(!box)return;
+  var q=(document.getElementById("quoteSearch").value||"").toLowerCase();
+  var sorted=MARKETS.slice().sort(function(a,b){return (tt24(a.id)?0:1)-(tt24(b.id)?0:1);});
+  var h=q?"":'<div class="mt5SectionTitle">🟢 24/7 MARKETS • Nairobi '+(typeof nairobiNow==="function"?nairobiNow():"")+' EAT</div>',lastGroup="",weekdayTitle=false;
+  sorted.forEach(function(m){
+    if(q&&m.name.toLowerCase().indexOf(q)===-1&&m.id.toLowerCase().indexOf(q)===-1)return;
+    if(!q&&!tt24(m.id)&&!weekdayTitle){weekdayTitle=true;lastGroup="";h+='<div class="mt5SectionTitle">🏛️ WEEKDAY • Mon 01:00 - Sat 01:00 EAT</div>';}
+    if(m.group&&m.group!==lastGroup&&!q){lastGroup=m.group;h+='<div class="mt5SectionTitle">'+m.group+'</div>';}
+    var closed=!ttOpen(m.id);
+    var sp=spreadFor(m),bid=m.price-sp/2,ask=m.price+sp/2,col=m.chg>=0?"#00D68F":"#FF5C6C";
+    h+='<div class="quoteRow'+(m.id===symbol?" active":"")+'" style="'+(closed?"opacity:.45":"")+'" onclick="openQuote(\''+m.id+'\')">'
+      +'<div><b>'+m.name+'</b><small>'+disp(m.id)+' • '+(closed?'<span style="color:#FF5C6C;font-weight:800">CLOSED • Mon 01:00 EAT</span>':tt24(m.id)?"24/7":"Weekday")+(ttDigits(m.id)?" • 🔢 Digits":"")+(ttSynthetic(m.id)&&!/^R_/.test(m.id)?" • 💥 Multiplier":"")+'</small><small style="color:'+col+'">'+(m.chg>=0?"▲ +":"▼ ")+m.chg.toFixed(2)+'% today</small></div>'
+      +'<div class="quotePrice"><b style="color:#FF5C6C">'+fmtFor(m.id,bid)+'</b><small>Bid</small></div>'
+      +'<div class="quotePrice"><b style="color:#00D68F">'+fmtFor(m.id,ask)+'</b><small>Ask</small></div></div>';
+  });
+  box.innerHTML=h||'<div class="empty">No symbol found.</div>';
+  document.getElementById("quotesLive").textContent=isLive?"● LIVE EAT":"● CONNECTING";
+}
+function openQuote(id,forceType){
+  if(forceType==="multi"||forceType==="digits"||forceType==="mt5")tradeType=forceType;
+  else if(/^R_/.test(id))tradeType="digits";
+  else if(ttSynthetic(id))tradeType="multi";
+  else if(tradeType==="digits"&&!ttDigits(id))tradeType="mt5";
+  else if(tradeType==="multi"&&!(tt24(id)&&!/^R_/.test(id)))tradeType="mt5";
+  if(tradeType==="mt5"&&ttSynthetic(id))tradeType=/^R_/.test(id)?"digits":"multi";
+  switchMarket(id);
+  showMt5("charts");syncOrderBar();syncTradeType();
+}
+function floatingPnl(){var f=0;positions.forEach(function(p){if(p.open&&!p.real)f+=calcPnl(p);});return f;}
+function renderMt5Trade(){
+  var open=positions.filter(function(p){return p.open;});
+  var floating=0;open.forEach(function(p){floating+=calcPnl(p);});
+  var equity=balance+floatingPnl(),inPos=0;
+  open.forEach(function(p){inPos+=p.stake;});
+  document.getElementById("tradeSub").textContent=(mode==="demo"?"DEMO":"REAL")+" • USD • "+(userName||"Guest")+" • Nairobi EAT";
+  document.getElementById("tradeSummary").innerHTML=
+    '<div class="rowLine"><span>Balance:</span><b>'+money(balance)+'</b></div>'
+    +'<div class="rowLine"><span>Equity:</span><b>'+money(equity)+'</b></div>'
+    +'<div class="rowLine"><span>Margin (in positions):</span><b>'+money(inPos)+'</b></div>'
+    +'<div class="rowLine"><span>Free Margin:</span><b>'+money(equity-inPos)+'</b></div>'
+    +'<div class="rowLine"><span>Margin Level:</span><b>'+(inPos>0?Math.round(equity/inPos*100)+"%":"—")+'</b></div>'
+    +'<div class="rowLine"><span>Floating P&L:</span><b style="color:'+(floating>=0?"#00D68F":"#FF5C6C")+'">'+(floating>=0?"+":"")+money(floating)+'</b></div>';
+  var box=document.getElementById("mt5Positions");
+  if(!open.length){box.innerHTML='<div class="empty">No open positions.<br><small>Go to Charts and BUY or SELL.</small></div>';return;}
+  box.innerHTML=open.slice().reverse().map(function(p){
+    var pnl=calcPnl(p),col=pnl>=0?"#00D68F":"#FF5C6C";
+    var label=p.digits?p.dir:p.multi?(p.dir==="BUY"?"UP":"DOWN"):(p.dir==="BUY"?"buy":"sell");
+    var kind=p.digits?"Digits":p.multi?"Multiplier x"+p.mult:"MT5";
+    return '<div class="mt5Pos'+((p.dir==="SELL"||p.dir==="UNDER")?" sell":"")+'"><div class="mt5PosTop"><div><b>'+(p.real?"🔴 REAL ":"")+disp(p.symbol)+', '+label+' $'+p.stake+'</b><br><small>'+kind+' • '+fmtFor(p.symbol,p.entry)+' → '+fmtFor(p.symbol,p.currentSpot||getPriceFor(p.symbol))+(p.copy?" • Copy NOKYEE":"")+(p.contractId?" • Contract "+p.contractId:"")+'</small><br><small>TP $'+(p.tp||0)+' • SL $'+(p.sl||0)+'</small></div>'
+      +'<div class="mt5Profit" style="color:'+col+'">'+(pnl>=0?"+":"")+pnl.toFixed(2)+'</div></div>'
+      +'<button class="btn red smallBtn" style="margin-top:10px" onclick="closePosition('+p.id+');setTimeout(renderMt5Trade,600)">Close Position</button></div>';
+  }).join("");
+}
+function renderMt5History(){
+  var total=totalWins+totalLosses;
+  document.getElementById("historySummary").innerHTML=
+    '<div class="rowLine"><span>Net Profit:</span><b style="color:'+(totalRealized>=0?"#00D68F":"#FF5C6C")+'">'+(totalRealized>=0?"+":"")+money(totalRealized)+'</b></div>'
+    +'<div class="rowLine"><span>Total Trades:</span><b>'+total+'</b></div>'
+    +'<div class="rowLine"><span>Wins / Losses:</span><b>'+totalWins+' / '+totalLosses+'</b></div>'
+    +'<div class="rowLine"><span>Win Rate:</span><b>'+(total?Math.round(totalWins/total*100)+"%":"—")+'</b></div>'
+    +'<div class="rowLine"><span>Balance:</span><b>'+money(balance)+'</b></div>';
+  var box=document.getElementById("mt5History");
+  if(!walletTx.length){box.innerHTML='<div class="empty">No history yet.</div>';return;}
+  box.innerHTML=walletTx.slice(0,40).map(function(t){
+    var col=t.amount>=0?"#00D68F":"#FF5C6C";
+    return '<div class="histRow"><div><b>'+t.type+'</b><small>'+new Date(t.time).toLocaleString("en-GB",{timeZone:"Africa/Nairobi"})+' EAT'+(t.note?" • "+t.note:"")+'</small></div>'
+      +'<div style="text-align:right"><b style="color:'+col+';font-family:monospace">'+(t.amount>=0?"+":"")+money(t.amount)+'</b><small>Bal '+money(t.balanceAfter)+'</small></div></div>';
+  }).join("");
+}
+function renderMt5More(){
+  document.getElementById("moreName").textContent=userName||"NOKYEE TRADES";
+  document.getElementById("moreSub").textContent=(mode==="demo"?"DEMO":"REAL")+" • "+money(balance)+(localStorage.getItem("nokyee_email")?" • "+localStorage.getItem("nokyee_email"):"");
+  var rs=document.getElementById("realSub");
+  if(rs)rs.textContent=(typeof isDerivLoggedIn==="function"&&isDerivLoggedIn())?("Connected • "+money(realBalance)):"Tap to login with Deriv";
+}
+function switchReal(){
+  localStorage.setItem("nokyee_want_real","1");
+  if(typeof isDerivLoggedIn==="function"&&!isDerivLoggedIn()){
+    showToast("🔴 Login with Deriv to show Real balance",false);
+    if(typeof connectWithDerivOAuth==="function")connectWithDerivOAuth();
+    return;
+  }
+  setMode("real");
+  if(typeof loadDerivAccounts==="function")loadDerivAccounts();
+  syncTradeBalance();renderMt5More();
+  showToast("🔴 Real • "+money(balance),true);
+}
+function switchDemo(){
+  localStorage.removeItem("nokyee_want_real");
+  setMode("demo");syncTradeBalance();renderMt5More();
+  showToast("🟢 Demo • "+money(balance),true);
+}
+function lotFromStake(){var s=parseFloat(document.getElementById("stake").value)||5;return Math.max(0.01,s/500);}
+function stepLot(dir){
+  var lot=Math.max(0.01,Math.round((lotFromStake()+dir*0.01)*100)/100);
+  var stake=Math.round(lot*500);
+  document.getElementById("stake").value=stake;
+  document.getElementById("sl").value=stake;
+  document.getElementById("tp").value=stake*2;
+  updateRisk();syncOrderBar();
+}
+function syncOrderBar(){
+  var stake=parseFloat(document.getElementById("stake").value)||5;
+  var tp=parseFloat(document.getElementById("tp").value)||0;
+  var sl=parseFloat(document.getElementById("sl").value)||0;
+  document.getElementById("orderStake").textContent="$"+stake;
+  document.getElementById("orderMeta").innerHTML="SL <b>$"+sl+"</b> • TP <b>$"+tp+"</b>";
+  document.getElementById("sheetStake").value=stake;
+  document.getElementById("sheetTp").value=tp;
+  document.getElementById("sheetSl").value=sl;
+  document.getElementById("lotSize").textContent=lotFromStake().toFixed(2);
+  document.querySelectorAll("#stakePresets button").forEach(function(b){
+    b.classList.toggle("active",parseFloat(b.textContent.replace("$",""))===stake);
+  });
+  updateOrderPrices();
+  if(tradeType==="digits")renderDigits();
+  if(tradeType==="multi")renderMulti();
+}
+function updateOrderPrices(){
+  var ba=bidAsk();
+  ["sellPrice","sheetSellPrice","topSellPrice"].forEach(function(id){document.getElementById(id).textContent=fmt(ba.bid);});
+  ["buyPrice","sheetBuyPrice","topBuyPrice"].forEach(function(id){document.getElementById(id).textContent=fmt(ba.ask);});
+  document.getElementById("orderTitle").textContent=getMarket().name;
+  document.getElementById("orderSub").textContent="Market Execution • "+(mode==="demo"?"Demo":"Real")+" • Spread "+fmt(ba.spread);
+  if(tradeType==="multi")renderMulti();
+}
+function setStakePreset(v){
+  document.getElementById("stake").value=v;
+  document.getElementById("sl").value=v;
+  document.getElementById("tp").value=v*2;
+  updateRisk();syncOrderBar();
+}
+function sheetToRisk(){
+  document.getElementById("stake").value=document.getElementById("sheetStake").value;
+  document.getElementById("tp").value=document.getElementById("sheetTp").value;
+  document.getElementById("sl").value=document.getElementById("sheetSl").value;
+  updateRisk();syncOrderBar();
+}
+function openOrderSheet(){syncOrderBar();document.getElementById("orderSheet").classList.remove("hidden");document.getElementById("sheetBackdrop").classList.remove("hidden");}
+function closeOrderSheet(){document.getElementById("orderSheet").classList.add("hidden");document.getElementById("sheetBackdrop").classList.add("hidden");}
+function syncTradeBalance(){
+  var equity=balance+floatingPnl();
+  document.getElementById("tradeBalPill").textContent=equity.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+  updateOrderPrices();
+  document.getElementById("lotSize").textContent=lotFromStake().toFixed(2);
+}
+setInterval(function(){
+  if(document.body.classList.contains("gate-open"))return;
+  syncTradeBalance();
+  if(mt5Screen==="quotes")renderQuotes();
+  if(mt5Screen==="trade")renderMt5Trade();
+},1000);
+(function(){
+  var q=new URLSearchParams(window.location.search);
+  var s=q.get("symbol"),t=q.get("type");
+  if(t==="multi"||t==="digits"||t==="mt5")tradeType=t;
+  if(s&&MARKETS.some(function(m){return m.id===s;})){
+    setTimeout(function(){
+      openQuote(s,t);
+      window.history.replaceState({},document.title,window.location.pathname);
+    },700);
+  }else if(t){
+    setTimeout(function(){setTradeType(t);},700);
+  }
+})();
+if(!ttMarkets().some(function(m){return m.id===symbol;}))switchMarket(ttDefault(tradeType));
+syncOrderBar();syncTradeBalance();syncTradeType();
+</script>
+</body></html>
