@@ -7,8 +7,8 @@
 <meta name="theme-color" content="#070D1A">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
-<script src="deriv-auth.js?v=13"></script>
-<link rel="stylesheet" href="style.css?v=13">
+<script src="deriv-auth.js?v=14"></script>
+<link rel="stylesheet" href="style.css?v=14">
 <style>
 #chart a{display:none!important}
 .drawer{z-index:13000!important}.gate{z-index:20000!important}
@@ -64,7 +64,7 @@ body.digits-mode .digitsPanel{min-height:64vh}
 .multiBtns small{display:block;font-weight:700;opacity:.9;margin-top:4px;font-size:12px}
 body.multi-mode #tfBar,body.multi-mode .drawToolbar,body.multi-mode .candleTimer,body.multi-mode aside.right{display:none!important}
 body.multi-mode .layout{grid-template-columns:1fr!important}
-</style>
+.logoheaderwrap svg{width:52px!important;height:52px!important}.logotextmain{font-size:22px!important}.logotextsub{font-size:9px!important}</style>
 </head><body class="mt5-charts">
 
 <div id="loginGate" class="gate"><div class="gateCard welcomeCard">
@@ -179,6 +179,7 @@ body.multi-mode .layout{grid-template-columns:1fr!important}
 </div>
 
 <div id="multiPanel" class="multiPanel hidden">
+  <div id="multiStatus" style="font-weight:700;color:#FFC107;padding:6px 2px">● CONNECTING</div>
 <div class="multiPills" id="multiPills">
 <button data-mult="20" onclick="setMultiplier(20)">x20</button>
 <button data-mult="50" onclick="setMultiplier(50)">x50</button>
@@ -214,7 +215,7 @@ body.multi-mode .layout{grid-template-columns:1fr!important}
 <label>Stake (USD) <span id="stakePct" class="muted">1%</span></label><input id="stake" type="number" value="5" min="1" oninput="updateRisk();syncOrderBar()">
 <input type="range" id="stakeSlider" min="1" max="50" value="1" oninput="stakeFromSlider(this.value);syncOrderBar()">
 <div class="row"><div><label>Take Profit ($)</label><input id="tp" type="number" value="10" oninput="updateRisk();syncOrderBar()"></div><div><label>Stop Loss ($)</label><input id="sl" type="number" value="5" oninput="updateRisk();syncOrderBar()"></div></div>
-<label>Multiplier</label><select id="multiplier"><option value="20">x20</option><option value="50">x50</option><option value="100" selected>x100</option><option value="200">x200</option></select>
+<input id="multiplier" type="hidden" value="100">
 <div class="riskBox"><div><small>Risk</small><b id="riskVal" class="down">-$5</b></div><div><small>Reward</small><b id="rewardVal" class="up">+$10</b></div><div><small>R:R</small><b>1:2</b></div></div>
 <p id="tradeMsg"><small>Draw your analysis, check Insight, then BUY or SELL.</small></p></div>
 </aside></div>
@@ -289,9 +290,9 @@ body.multi-mode .layout{grid-template-columns:1fr!important}
 </nav>
 <div id="toast" class="toast hidden"></div>
 
-<script src="trading.js?v=13"></script>
-<script src="academy.js?v=13"></script>
-<script src="drawing.js?v=13"></script>
+<script src="trading.js?v=14"></script>
+<script src="academy.js?v=14"></script>
+<script src="drawing.js?v=14"></script>
 <script>
 var mt5Screen="charts",tradeType="mt5",digitBarrier=5;
 function ttDigits(id){return /^R_/.test(id)||id==="stpRNG"||/^JD/.test(id);}
@@ -399,7 +400,7 @@ function renderDigits(){
   document.querySelectorAll(".barrierVal").forEach(function(e){e.textContent=digitBarrier;});
   document.getElementById("digitSym").textContent=getMarket().name;
   document.getElementById("digitPrice").textContent=fmt(lastPrice);
-  document.getElementById("digitStatus").textContent=(mode==="real"?"🔴 REAL • ":"")+"● LIVE • "+(typeof nairobiNow==="function"?nairobiNow()+" EAT":"");
+  document.getElementById("digitStatus").textContent=(mode==="real"?"🔴 REAL • ":"")+(isLive?"● LIVE • ":"● CONNECTING • ")+(typeof nairobiNow==="function"?nairobiNow()+" EAT":"");document.getElementById("digitStatus").style.color=isLive?"#00D68F":"#FFC107";
   document.getElementById("digitStake").value=document.getElementById("stake").value||5;
   if(typeof digitPayout==="function"){
     document.getElementById("payOver").textContent="Payout "+digitPayout("OVER",digitBarrier).toFixed(2)+"x";
@@ -599,5 +600,6 @@ setInterval(function(){
 })();
 if(!ttMarkets().some(function(m){return m.id===symbol;}))switchMarket(ttDefault(tradeType));
 syncOrderBar();syncTradeBalance();syncTradeType();
+setInterval(function(){var e=document.getElementById("multiStatus");if(e){e.textContent=(mode==="real"?"🔴 REAL • ":"")+(isLive?"● LIVE":"● CONNECTING");e.style.color=isLive?"#00D68F":"#FFC107";}},500);
 </script>
 </body></html>
