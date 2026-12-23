@@ -294,7 +294,7 @@ body.multi-mode .layout{grid-template-columns:1fr!important}
 <script src="academy.js?v=14"></script>
 <script src="drawing.js?v=14"></script>
 <script>
-var mt5Screen="charts",tradeType="mt5",digitBarrier=5;
+var mt5Screen=(localStorage.getItem('nokyeetrades_mt5_screen')||"charts"),tradeType=(["mt5","digits","multi"].indexOf(localStorage.getItem('nokyeetrades_trade_type'))>=0?localStorage.getItem('nokyeetrades_trade_type'):"mt5"),digitBarrier=5;function liveNow(){if(typeof isLive!=="undefined"&&isLive){window._everLive=true;return true;}return !!(window._everLive&&Date.now()<(window._switchingUntil||0));}
 function ttDigits(id){return /^R_/.test(id)||id==="stpRNG"||/^JD/.test(id);}
 function ttSynthetic(id){return /^R_/.test(id)||/^(BOOM|CRASH|JD)/.test(id)||id==="stpRNG";}
 function tt24(id){return !(id.indexOf("frx")===0||id.indexOf("OTC_")===0);}
@@ -315,16 +315,15 @@ function ttDefault(t){
   var eur=list.filter(function(m){return m.id==="frxEURUSD";})[0];
   return eur?eur.id:(list[0]?list[0].id:"BOOM1000");
 }
-function setTradeType(t){
-  tradeType=t;
+function setTradeType(t){tradeType=t;window._switchingUntil=Date.now()+30000;try{localStorage.setItem('nokyeetrades_trade_type',t);localStorage.setItem('nokyeetrades_last_tab','app');}catch(e){}
   if(!ttMarkets().some(function(m){return m.id===symbol;})){
     switchMarket(ttDefault(t));
   }
   syncTradeType();syncOrderBar();
   showToast((t==="digits"?"🔢 Digits":t==="multi"?"💥 Multiplier":"📈 MT5")+" • "+getMarket().name,true);
 }
-function switchTradeTypeMarket(id){switchMarket(id);syncOrderBar();syncTradeType();}
-function syncTradeType(){
+function switchTradeTypeMarket(id){window._switchingUntil=Date.now()+30000;try{localStorage.setItem('nokyeetrades_symbol_'+tradeType,id);}catch(e){}switchMarket(id);syncOrderBar();syncTradeType();}
+function syncTradeType(){try{localStorage.setItem('nokyeetrades_trade_type',tradeType);if(typeof symbol!=="undefined"&&symbol)localStorage.setItem('nokyeetrades_symbol_'+tradeType,symbol);}catch(e){}
   ["mt5","digits","multi"].forEach(function(t){
     var b=document.getElementById("tt-"+t);
     if(b){b.classList.toggle("active",t===tradeType);b.disabled=false;}
@@ -400,7 +399,7 @@ function renderDigits(){
   document.querySelectorAll(".barrierVal").forEach(function(e){e.textContent=digitBarrier;});
   document.getElementById("digitSym").textContent=getMarket().name;
   document.getElementById("digitPrice").textContent=fmt(lastPrice);
-  document.getElementById("digitStatus").textContent=(mode==="real"?"🔴 REAL • ":"")+(isLive?"● LIVE • ":"● CONNECTING • ")+(typeof nairobiNow==="function"?nairobiNow()+" EAT":"");document.getElementById("digitStatus").style.color=isLive?"#00D68F":"#FFC107";
+  document.getElementById("digitStatus").textContent=(mode==="real"?"🔴 REAL • ":"")+(liveNow()?"● LIVE • ":"● CONNECTING • ")+(typeof nairobiNow==="function"?nairobiNow()+" EAT":"");document.getElementById("digitStatus").style.color=liveNow()?"#00D68F":"#FFC107";
   document.getElementById("digitStake").value=document.getElementById("stake").value||5;
   if(typeof digitPayout==="function"){
     document.getElementById("payOver").textContent="Payout "+digitPayout("OVER",digitBarrier).toFixed(2)+"x";
@@ -411,7 +410,7 @@ function renderDigits(){
     :("Stake $"+(document.getElementById("stake").value||5)+" • Result after 5 ticks • Last digit: "+(ld===null?"—":ld));
 }
 window.addEventListener("resize",function(){if(tradeType==="digits")renderDigits();});
-function showMt5(name){
+function showMt5(name){window._switchingUntil=Date.now()+30000;try{localStorage.setItem('nokyeetrades_last_tab','mt5');localStorage.setItem('nokyeetrades_mt5_screen',name||'quotes');}catch(e){}
   mt5Screen=name;
   ["quotes","trade","history","more"].forEach(function(s){
     var elx=document.getElementById("screen-"+s);
@@ -449,7 +448,7 @@ function renderQuotes(){
       +'<div class="quotePrice"><b style="color:#00D68F">'+fmtFor(m.id,ask)+'</b><small>Ask</small></div></div>';
   });
   box.innerHTML=h||'<div class="empty">No symbol found.</div>';
-  document.getElementById("quotesLive").textContent=isLive?"● LIVE EAT":"● CONNECTING";
+  document.getElementById("quotesLive").textContent=liveNow()?"● LIVE EAT":"● CONNECTING";
 }
 function openQuote(id,forceType){
   if(forceType==="multi"||forceType==="digits"||forceType==="mt5")tradeType=forceType;
@@ -516,7 +515,7 @@ function switchReal(){
     return;
   }
   setMode("real");
-  if(typeof loadDerivAccounts==="function")loadDerivAccounts();
+  if(typeof loadDerivAccounts==="function")loadDerivAccounts(true);
   syncTradeBalance();renderMt5More();
   showToast("🔴 Real • "+money(balance),true);
 }
@@ -598,8 +597,8 @@ setInterval(function(){
     setTimeout(function(){setTradeType(t);},700);
   }
 })();
-if(!ttMarkets().some(function(m){return m.id===symbol;}))switchMarket(ttDefault(tradeType));
-syncOrderBar();syncTradeBalance();syncTradeType();
-setInterval(function(){var e=document.getElementById("multiStatus");if(e){e.textContent=(mode==="real"?"🔴 REAL • ":"")+(isLive?"● LIVE":"● CONNECTING");e.style.color=isLive?"#00D68F":"#FFC107";}},500);
+try{var _sv=localStorage.getItem('nokyeetrades_symbol_'+tradeType);if(_sv&&_sv!==symbol&&ttMarkets().some(function(m){return m.id===_sv;}))switchMarket(_sv);}catch(e){}if(!ttMarkets().some(function(m){return m.id===symbol;}))switchMarket(ttDefault(tradeType));
+syncOrderBar();syncTradeBalance();syncTradeType();if(mt5Screen&&mt5Screen!=="charts")showMt5(mt5Screen);
+setInterval(function(){var e=document.getElementById("multiStatus");if(e){e.textContent=(mode==="real"?"🔴 REAL • ":"")+(liveNow()?"● LIVE":"● CONNECTING");e.style.color=liveNow()?"#00D68F":"#FFC107";}},500);
 </script>
 </body></html>

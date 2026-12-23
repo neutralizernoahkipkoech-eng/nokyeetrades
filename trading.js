@@ -23,7 +23,7 @@ function showGate(){var g=el("loginGate");if(g)g.classList.remove("hidden");docu
 function hideGate(){var g=el("loginGate");if(g)g.classList.add("hidden");document.body.classList.remove("gate-open");}
 function logoutToGate(){if(typeof logoutDeriv==="function"){logoutDeriv();return;}localStorage.removeItem("nokyee_user");userName="Guest";positions=[];mode="demo";balance=demoBalance;nokyeeTrader.copying=false;showGate();}
 function toggleSettings(){el("settingsDrawer").classList.toggle("hidden");}
-function toggleWallet(){var w=el("walletDrawer");if(w)w.classList.toggle("hidden");renderWallet();if(mode==="real"&&typeof loadDerivAccounts==="function")loadDerivAccounts();}
+function toggleWallet(){var w=el("walletDrawer");if(w)w.classList.toggle("hidden");renderWallet();if(mode==="real"&&typeof loadDerivAccounts==="function")loadDerivAccounts(true);}
 function resetDemo(){demoBalance=10000;if(mode==="demo")balance=10000;positions=positions.filter(function(p){return p.real;});totalWins=0;totalLosses=0;totalRealized=0;copyLossToday=0;equityPeak=10000;nokyeeTrader.pnl=0;nokyeeTrader.wins=0;nokyeeTrader.losses=0;if(el("stake"))el("stake").value=5;addTx("Reset Demo",0,"Balance $10,000");updateStats();updateBalanceDisplay();renderPositions();renderCopy();renderWallet();updateRisk();saveState();updateMultiLines();showToast("✅ Demo reset to $10,000",true);}
 function loadState(){try{var b=localStorage.getItem("nokyee_balance");if(b)demoBalance=parseFloat(b)||10000;balance=demoBalance;var u=localStorage.getItem("nokyee_user");if(u)userName=cleanName(u);var p=localStorage.getItem("nokyee_positions");if(p)positions=JSON.parse(p)||[];positions=positions.filter(function(x){return x.open&&!x.real;});if(positions.length)posId=Math.max.apply(null,positions.map(function(x){return x.id;}));}catch(e){positions=[];}}
 function saveState(){try{if(mode==="demo"){demoBalance=balance;localStorage.setItem("nokyee_balance",String(demoBalance));}localStorage.setItem("nokyee_user",userName);localStorage.setItem("nokyee_positions",JSON.stringify(positions.filter(function(p){return !p.real;})));}catch(e){}}
@@ -150,7 +150,7 @@ function onDerivContractUpdate(c){
       addTx(pnl>=0?"Real Win":"Real Loss",pnl,p.dir+" "+disp(p.symbol)+" • Contract "+c.contract_id);
       showToast((pnl>=0?"✅ REAL WIN ":"❌ REAL LOSS ")+(pnl>=0?"+":"")+money(pnl),pnl>=0);
       if(pendingDigit&&pendingDigit.contractId==c.contract_id)pendingDigit=null;
-      if(typeof loadDerivAccounts==="function")loadDerivAccounts();
+      if(typeof loadDerivAccounts==="function")loadDerivAccounts(true);
     }
   }
   updateStats();renderPositions();updateBalanceDisplay();updateMultiLines();
@@ -331,7 +331,7 @@ function switchMarket(s){
   symbol=s;candles=[];digitHistory=[];lastDigit=null;tickPoints=[];
   candleSeries.setData([]);areaSeries.setData([]);applyPriceFormat();lastPrice=getMarket().price;
   renderMarkets();buildHistory();
-  if(isLive&&ws&&ws.readyState===1){try{ws.send(JSON.stringify({forget_all:["candles"]}));}catch(e){}setTimeout(loadCandles,200);}
+  if(ws&&ws.readyState===1){try{ws.send(JSON.stringify({forget_all:["candles"]}));}catch(e){}setTimeout(loadCandles,200);}else if(!ws){connectWS();}
   var d=el("settingsDrawer");if(d&&!d.classList.contains("hidden"))toggleSettings();
   saveState();
   showToast(marketBadge(s)+" • "+getMarket().name,isMarketOpen(s));
@@ -341,14 +341,14 @@ function switchMarket(s){
 }
 function setMode(m){
   if(mode==="demo")demoBalance=balance;
-  mode=m;balance=(m==="demo")?demoBalance:realBalance;
+  mode=m;balance=(m==="demo")?demoBalance:realBalance;try{localStorage.setItem("nokyee_want_real",m==="real"?"1":"0");}catch(e){}
   if(el("demoBtn"))el("demoBtn").classList.toggle("active",m==="demo");
   if(el("realBtn"))el("realBtn").classList.toggle("active",m==="real");
   var id=(window.derivSelectedAccount&&typeof derivAccountId==="function")?derivAccountId(window.derivSelectedAccount):"";
   if(el("modeLabel"))el("modeLabel").textContent=(m==="demo"?"DEMO • USD":"REAL • USD"+(id?" • "+id:""));
   if(el("tradeMsg"))el("tradeMsg").textContent=m==="demo"?"Demo — practice.":"🔴 Real Deriv — confirm every trade. Balance "+money(balance);
   updateBalanceDisplay();updateRisk();renderWallet();
-  if(m==="real"&&typeof loadDerivAccounts==="function"&&typeof isDerivLoggedIn==="function"&&isDerivLoggedIn())loadDerivAccounts();
+  if(m==="real"&&!window._derivAccountsLoaded&&!window._derivAccountsLoading&&typeof loadDerivAccounts==="function"&&typeof isDerivLoggedIn==="function"&&isDerivLoggedIn())loadDerivAccounts(true);
 }
 safe(function(){el("tfBar").addEventListener("click",function(e){var btn=e.target.closest?e.target.closest("button"):e.target;if(!btn||!btn.dataset.tf)return;granularity=parseInt(btn.dataset.tf,10);var b=document.querySelectorAll("#tfBar button");for(var i=0;i<b.length;i++)b[i].classList.toggle("active",b[i]===btn);buildHistory();updateCountdown();if(isLive&&ws&&ws.readyState===1){try{ws.send(JSON.stringify({forget_all:["candles"]}));}catch(err){}setTimeout(loadCandles,200);}showToast("⏱️ Timeframe "+btn.textContent+" • Nairobi EAT",true);});});
 function loginDemo(){userName=cleanName(el("loginName").value)||"Trader";demoBalance=parseFloat(el("loginBal").value)||10000;balance=demoBalance;mode="demo";positions=[];totalWins=0;totalLosses=0;totalRealized=0;equityPeak=balance;copyLossToday=0;if(el("stake"))el("stake").value=5;if(el("tradeMsg"))el("tradeMsg").textContent="Welcome "+userName+"! Demo "+money(balance);hideGate();addTx("Demo Login",0,"Balance "+money(balance));updateStats();updateBalanceDisplay();renderPositions();updateRisk();saveState();}
@@ -466,7 +466,7 @@ function updatePriceLine(){
   if(last&&el("candleInfo")&&chartMode!=="line")el("candleInfo").textContent=fmtTimeNairobi(last.time)+" EAT • O "+fmtFor(symbol,last.open)+" H "+fmtFor(symbol,last.high)+" L "+fmtFor(symbol,last.low)+" C "+fmtFor(symbol,last.close);
   if(chartMode==="line"&&el("candleInfo"))el("candleInfo").textContent="Multiplier • "+fmt(lastPrice)+" • "+nairobiNow()+" EAT";
 }
-function connectWS(){
+function connectWS(){if(ws&&(ws.readyState===0||ws.readyState===1))return;
   if(wsRetry>2){startFallback();return;}
   try{ws=new WebSocket("wss://ws.derivws.com/websockets/v3?app_id="+APP_ID);}catch(e){startFallback();return;}
   ws.onopen=function(){
@@ -608,7 +608,7 @@ async function placeTrade(dir){
       showToast("✅ REAL "+label+" "+disp(symbol)+" • Contract "+buy.contract_id,true);
       if(el("tradeMsg"))el("tradeMsg").textContent="🔴 Real "+label+" "+disp(symbol)+" • Contract "+buy.contract_id;
       renderPositions();updateMultiLines();
-      if(typeof loadDerivAccounts==="function")loadDerivAccounts();
+      if(typeof loadDerivAccounts==="function")loadDerivAccounts(true);
     }catch(e){
       showToast("❌ Deriv: "+e.message,false);
       if(el("tradeMsg"))el("tradeMsg").textContent="❌ Deriv: "+e.message;

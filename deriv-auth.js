@@ -67,7 +67,7 @@ async function ensureDerivToken(){
 }
 
 // ---------- ACCOUNTS + BALANCE ----------
-async function loadDerivAccounts(){
+async function loadDerivAccounts(force){if(!force&&window._derivAccountsLoaded&&window.derivAccounts&&window.derivAccounts.length){applyDerivBalance();return window.derivAccounts;}if(window._derivAccountsLoading)return null;window._derivAccountsLoading=true;
   if(!(await ensureDerivToken()))return null;
   var token=getDerivToken();if(!token)return null;
   try{
@@ -89,9 +89,8 @@ async function loadDerivAccounts(){
     }
     window.derivSelectedAccount=selected||realUsd||real||list[0]||null;
     if(window.derivSelectedAccount)localStorage.setItem("deriv_account_id",derivAccountId(window.derivSelectedAccount));
-    applyDerivBalance();
-    return list;
-  }catch(e){console.error(e);return null;}
+    window._derivAccountsLoaded=true;window._derivAccountsLoading=false;applyDerivBalance();return list;
+  }catch(e){window._derivAccountsLoading=false;console.error(e);return null;}
 }
 function selectDerivAccount(id){
   for(var i=0;i<window.derivAccounts.length;i++){
@@ -144,14 +143,14 @@ function renderDerivWallet(){
   html+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px">';
   html+='<button class="btn teal" onclick="derivDeposit()">➕ Deposit</button>';
   html+='<button class="btn dark" onclick="derivWithdraw()">➖ Withdraw</button></div>';
-  html+='<button class="btn dark" style="width:100%;margin-top:10px" onclick="loadDerivAccounts()">🔄 Refresh Balance</button>';
+  html+='<button class="btn dark" style="width:100%;margin-top:10px" onclick="loadDerivAccounts(true)">🔄 Refresh Balance</button>';
   html+='<small style="color:#64748B;display:block;margin-top:10px;text-align:center">Deposit/Withdraw opens Deriv Cashier securely.</small></div>';
   body.insertAdjacentHTML("afterbegin",html);
 }
 function derivDeposit(){window.open("https://app.deriv.com/cashier/deposit","_blank");}
 function derivWithdraw(){window.open("https://app.deriv.com/cashier/withdrawal","_blank");}
-document.addEventListener("visibilitychange",function(){if(!document.hidden&&isDerivLoggedIn())loadDerivAccounts();});
-setInterval(function(){if(isDerivLoggedIn())loadDerivAccounts();},30000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&isDerivLoggedIn())loadDerivAccounts(true);});
+setInterval(function(){if(isDerivLoggedIn())loadDerivAccounts(true);},30000);
 
 // ---------- REAL CONTRACTS WEBSOCKET ----------
 function closeDerivWs(){
@@ -176,7 +175,7 @@ function derivWsSend(payload){
 async function connectDerivTradeWs(){
   if(window.derivWs&&window.derivWs.readyState===1&&window.derivWsReady)return true;
   if(!(await ensureDerivToken()))throw new Error("Login with Deriv first");
-  if(!window.derivSelectedAccount)await loadDerivAccounts();
+  if(!window.derivSelectedAccount)await loadDerivAccounts(true);
   var appId=(typeof APP_ID!=="undefined")?APP_ID:"1089";
   return new Promise(function(resolve,reject){
     var ws=new WebSocket("wss://ws.derivws.com/websockets/v3?app_id="+appId);
@@ -287,7 +286,7 @@ async function handleDerivOAuthCallback(){
       if(localStorage.getItem("nokyee_want_real")==="1"&&typeof setMode==="function")setMode("real");
       var hasUser=localStorage.getItem("nokyee_user");
       if(hasUser&&hasUser!=="Guest")hideGateSafe();
-      loadDerivAccounts();
+      loadDerivAccounts(true);
     }else if(getDerivToken()&&isTokenExpired()){
       localStorage.removeItem("deriv_access_token");localStorage.removeItem("deriv_token_expiry");
       localStorage.removeItem("nokyee_want_real");
@@ -318,7 +317,7 @@ async function handleDerivOAuthCallback(){
     window.history.replaceState({},document.title,window.location.pathname);
     try{userName="Deriv Trader";}catch(e){}
     hideGateSafe();
-    await loadDerivAccounts();
+    await loadDerivAccounts(true);
     if(typeof setMode==="function")setMode("real");
     applyDerivBalance();
     syncRealEverywhere();
