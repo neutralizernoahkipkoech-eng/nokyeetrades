@@ -72,6 +72,8 @@ function createAccountAndEnter(){
   pendingIsNew=false;
   hideAcademy();
   document.getElementById("loginGate").classList.add("hidden");
+  setTimeout(function(){if(typeof fitChart==="function")fitChart();if(typeof resubscribeAllTicks==="function")resubscribeAllTicks();},400);
+  setTimeout(function(){if(typeof fitChart==="function")fitChart();},1200);
   document.body.classList.remove("gate-open");
   if(typeof showToast==="function")showToast("✅ Welcome "+pendingUser.name+(typeof money==="function"?" • "+money(balance):""),true);
 }

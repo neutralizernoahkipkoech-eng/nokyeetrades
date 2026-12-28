@@ -1,0 +1,15 @@
+﻿import pathlib,re
+p=pathlib.Path("trading.js");j=p.read_text(encoding="utf-8",errors="ignore")
+j=j.replace("granularity=3600","granularity=60")
+j=j.replace("if(wsRetry>2){startFallback();return;}","")
+j=j.replace("setTimeout(loadCandles,1200)","connectWS()")
+j=j.replace("function tickFallback(){","function tickFallback(){if(isLive)return;")
+j=j.replace('if(d.msg_type==="candles"&&d.candles){isLive=true;','if(d.msg_type==="candles"&&d.candles){isLive=true;clearInterval(simTimer);')
+j=j.replace('if(d.msg_type==="tick"&&d.tick){\n      if(!isMarketOpen(d.tick.symbol))return;\n      isLive=true;','if(d.msg_type==="tick"&&d.tick){\n      if(!isMarketOpen(d.tick.symbol))return;\n      isLive=true;clearInterval(simTimer);')
+j=j.replace("ws.onclose=function(){isLive=false;ws=null;wsRetry++;updatePriceLine();setTimeout(connectWS,5000);};",
+            "ws.onclose=function(){isLive=false;ws=null;wsRetry++;updatePriceLine();startFallback();setTimeout(connectWS,3000);};")
+p.write_text(j,encoding="utf-8")
+a=pathlib.Path("app.html");s=a.read_text(encoding="utf-8",errors="ignore")
+s=re.sub(r'trading\.js\?v=\d+','trading.js?v=100',s)
+a.write_text(s,encoding="utf-8")
+print("PATCH2 OK", "wsRetry>2" in j, "granularity=60" in j)

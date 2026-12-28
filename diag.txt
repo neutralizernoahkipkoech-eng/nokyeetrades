@@ -1,0 +1,204 @@
+﻿app.html:14 .drawer{z-index:13000!important}.gate{z-index:20000!important}
+app.html:65 body.multi-mode #tfBar,body.multi-mode .drawToolbar,body.multi-mode .candleTimer,body.multi-mode aside.right{display:none!important}
+app.html:68 </head><body class="mt5-charts">
+app.html:104 <div id="settingsDrawer" class="drawer hidden"><div class="drawerHead"><h3>⚙️ Settings</h3><button class="x" onclick="toggleSettings()">✕</button></div><div class="drawerBody">
+app.html:119 <div id="walletDrawer" class="drawer hidden"><div class="drawerHead"><h3>💰 Wallet & Portfolio</h3><button class="x" onclick="toggleWallet()">✕</button></div><div class="drawerBody" id="walletBody"></div></div>
+app.html:131 <button id="tt-mt5" class="active" onclick="setTradeType('mt5')">📈 MT5</button>
+app.html:136 <small id="tradeTypeLabel">📈 MT5 Markets</small>
+app.html:139 <div class="mt5TopBar" id="mt5TopBar">
+app.html:169 <div class="drawToolbar">
+app.html:170 <button class="drawBtn active" onclick="setDrawTool('cursor',this)">🖱️</button>
+app.html:171 <button class="drawBtn" onclick="setDrawTool('line',this)">╱</button>
+app.html:172 <button class="drawBtn" onclick="setDrawTool('arrow',this)">↗</button>
+app.html:173 <button class="drawBtn" onclick="setDrawTool('rect',this)">▭</button>
+app.html:174 <button class="drawBtn" onclick="setDrawTool('hline',this)">—</button>
+app.html:175 <button class="drawBtn" onclick="undoDrawing()">↩</button>
+app.html:176 <button class="drawBtn" onclick="clearDrawings()">🗑️</button>
+app.html:178 <div class="chartWrap"><div id="chart"></div><canvas id="drawCanvas"></canvas><div class="candleTimer"><span>Next candle in</span><b id="candleCountdown">--:--</b></div></div>
+app.html:210 <div class="aiCard"><div class="aiTop"><h3>Market Insight</h3><span class="badge" id="aiBadge">LIVE</span></div>
+app.html:220 <p id="tradeMsg"><small>Draw your analysis, check Insight, then BUY or SELL.</small></p></div>
+app.html:223 <section id="screen-quotes" class="mt5Screen hidden">
+app.html:224 <div class="mt5Head"><div><h2>Quotes</h2><small id="quotesSub">Tap symbol to open</small></div><div class="spacer"></div><span class="livePill" id="quotesLive">● LIVE</span></div>
+app.html:225 <div class="mt5Body">
+app.html:226 <input class="mt5Search" id="quoteSearch" placeholder="🔍 Search symbol... e.g. EUR, Gold, US 500" oninput="renderQuotes()">
+app.html:231 <section id="screen-trade" class="mt5Screen hidden">
+app.html:232 <div class="mt5Head"><div><h2>Trade</h2><small id="tradeSub">DEMO • USD</small></div><div class="spacer"></div><button class="btn teal smallBtn" onclick="showMt5('charts')">+ New Trade</button></div>
+app.html:233 <div class="mt5Body"><div class="tradeSummary" id="tradeSummary"></div>
+app.html:234 <div class="mt5SectionTitle">Positions</div><div id="mt5Positions"></div>
+app.html:235 <button class="btn red big" onclick="closeAllPositions();renderMt5Trade()">Close All Positions</button>
+app.html:238 <section id="screen-history" class="mt5Screen hidden">
+app.html:239 <div class="mt5Head"><div><h2>History</h2><small>Closed trades & transactions • Nairobi EAT</small></div></div>
+app.html:240 <div class="mt5Body"><div class="tradeSummary" id="historySummary"></div>
+app.html:241 <div class="mt5SectionTitle">Transactions</div><div id="mt5History"></div>
+app.html:244 <section id="screen-more" class="mt5Screen hidden">
+app.html:245 <div class="mt5Head"><div><h2 id="moreName">NOKYEE TRADES</h2><small id="moreSub">DEMO • $10,000</small></div></div>
+app.html:246 <div class="mt5Body">
+app.html:247 <button class="moreItem" onclick="showMt5('trade')"><span>💼</span><div>Trade<small>Balance, equity, positions</small></div><span class="chev">›</span></button>
+app.html:248 <button class="moreItem" onclick="toggleWallet()"><span>💰</span><div>Wallet & Portfolio<small>Deposit, withdraw, P&L</small></div><span class="chev">›</span></button>
+app.html:262 <div class="fgSteps"><span id="fg1" class="fgStep active">1️⃣ Check Insight</span><span id="fg2" class="fgStep">2️⃣ Draw analysis</span><span id="fg3" class="fgStep">3️⃣ BUY / SELL</span></div>
+app.html:284 <nav class="mt5Nav" id="mt5Nav">
+app.html:285 <button data-screen="quotes" onclick="showMt5('quotes')"><span>⇅</span>Quotes</button>
+app.html:286 <button data-screen="charts" class="active" onclick="showMt5('charts')"><span>📈</span>Charts</button>
+app.html:287 <button data-screen="trade" onclick="showMt5('trade')"><span>💼</span>Trade<span class="tradeBalPill" id="tradeBalPill">10,000.00</span></button>
+app.html:288 <button data-screen="history" onclick="showMt5('history')"><span>🕘</span>History</button>
+app.html:289 <button data-screen="more" onclick="showMt5('more')"><span>☰</span>More</button>
+app.html:295 <script src="drawing.js?v=14"></script>
+app.html:297 var mt5Screen=(localStorage.getItem('nokyeetrades_mt5_screen')||"charts"),tradeType=(["mt5","digits","multi"].indexOf(localStorage.getItem('nokyeetrades_trade_type'))>=0?localStorage.getItem('nokyeetrades_trade_type'):"mt5"),digitBarrier=5;function liveNow(){if(typeof isLive!=="undefined"&&isLive){window._everLive=true;return true;}return !!(window._everLive&&Date.now()<(window._switchingUntil||0));}
+app.html:323 showToast((t==="digits"?"🔢 Digits":t==="multi"?"💥 Multiplier":"📈 MT5")+" • "+getMarket().name,true);
+app.html:327 ["mt5","digits","multi"].forEach(function(t){
+app.html:335 document.getElementById("mt5TopBar").style.display=tradeType==="mt5"?"":"none";
+app.html:336 var labels={mt5:"📈 MT5 Markets",digits:"🔢 Digits Markets",multi:"💥 Multiplier Markets"};
+app.html:413 function showMt5(name){window._switchingUntil=Date.now()+30000;try{localStorage.setItem('nokyeetrades_last_tab','mt5');localStorage.setItem('nokyeetrades_mt5_screen',name||'quotes');}catch(e){}
+app.html:414 mt5Screen=name;
+app.html:419 document.body.classList.toggle("mt5-charts",name==="charts");
+app.html:420 document.querySelectorAll("#mt5Nav button").forEach(function(b){b.classList.toggle("active",b.dataset.screen===name);});
+app.html:422 if(name==="trade")renderMt5Trade();
+app.html:423 if(name==="history")renderMt5History();
+app.html:424 if(name==="more")renderMt5More();
+app.html:438 var h=q?"":'<div class="mt5SectionTitle">🟢 24/7 MARKETS • Nairobi '+(typeof nairobiNow==="function"?nairobiNow():"")+' EAT</div>',lastGroup="",weekdayTitle=false;
+app.html:441 if(!q&&!tt24(m.id)&&!weekdayTitle){weekdayTitle=true;lastGroup="";h+='<div class="mt5SectionTitle">🏛️ WEEKDAY • Mon 01:00 - Sat 01:00 EAT</div>';}
+app.html:442 if(m.group&&m.group!==lastGroup&&!q){lastGroup=m.group;h+='<div class="mt5SectionTitle">'+m.group+'</div>';}
+app.html:454 if(forceType==="multi"||forceType==="digits"||forceType==="mt5")tradeType=forceType;
+app.html:457 else if(tradeType==="digits"&&!ttDigits(id))tradeType="mt5";
+app.html:458 else if(tradeType==="multi"&&!(tt24(id)&&!/^R_/.test(id)))tradeType="mt5";
+app.html:459 if(tradeType==="mt5"&&ttSynthetic(id))tradeType=/^R_/.test(id)?"digits":"multi";
+app.html:461 showMt5("charts");syncOrderBar();syncTradeType();
+app.html:464 function renderMt5Trade(){
+app.html:477 var box=document.getElementById("mt5Positions");
+app.html:482 var kind=p.digits?"Digits":p.multi?"Multiplier x"+p.mult:"MT5";
+app.html:483 return '<div class="mt5Pos'+((p.dir==="SELL"||p.dir==="UNDER")?" sell":"")+'"><div class="mt5PosTop"><div><b>'+(p.real?"🔴 REAL ":"")+disp(p.symbol)+', '+label+' $'+p.stake+'</b><br><small>'+kind+' • '+fmtFor(p.symbol,p.entry)+' → '+fmtFor(p.symbol,p.currentSpot||getPriceFor(p.symbol))+(p.copy?" • Copy NOKYEE":"")+(p.contractId?" • Contract "+p.contractId:"")+'</small><br><small>TP $'+(p.tp||0)+' • SL $'+(p.sl||0)+'</small></div>'
+app.html:484 +'<div class="mt5Profit" style="color:'+col+'">'+(pnl>=0?"+":"")+pnl.toFixed(2)+'</div></div>'
+app.html:485 +'<button class="btn red smallBtn" style="margin-top:10px" onclick="closePosition('+p.id+');setTimeout(renderMt5Trade,600)">Close Position</button></div>';
+app.html:488 function renderMt5History(){
+app.html:496 var box=document.getElementById("mt5History");
+app.html:504 function renderMt5More(){
+app.html:519 syncTradeBalance();renderMt5More();
+app.html:524 setMode("demo");syncTradeBalance();renderMt5More();
+app.html:584 if(mt5Screen==="quotes")renderQuotes();
+app.html:585 if(mt5Screen==="trade")renderMt5Trade();
+app.html:590 if(t==="multi"||t==="digits"||t==="mt5")tradeType=t;
+app.html:601 syncOrderBar();syncTradeBalance();syncTradeType();if(mt5Screen&&mt5Screen!=="charts")showMt5(mt5Screen);
+index.html:5 <meta name="description" content="Academy first, then $10,000 Demo. MT5 charts, Digits Over/Under, Multiplier. Nairobi EAT market hours. Real trading via Deriv.">
+index.html:8 <meta property="og:description" content="Academy first, then $10,000 Demo. MT5, Digits, Multiplier.">
+index.html:134 <div class="badge">🎓 Academy First • $10,000 Demo • MT5 • Digits • Multiplier • EAT</div>
+index.html:136 <p>One professional account, three ways to trade. Learn MT5 candles, Digits Over/Under and Multiplier line trading, practice on $10,000 Demo, then trade Real via Deriv with your real balance visible.</p>
+index.html:138 <div class="heroTrust"><div><b>$10,000</b>Demo balance</div><div><b>3 Platforms</b>MT5 • Digits • Multiplier</div><div><b>40+ Markets</b>Forex • Gold • Crypto</div><div><b>Nairobi EAT</b>All chart times</div></div>
+index.html:144 <span onclick="openSymbol('frxEURUSD','mt5')">📈 MT5</span>
+index.html:151 <div class="insight"><span>🧠 Market Insight</span><span><b>BUY</b> • 72% confidence</span></div>
+index.html:154 <p style="position:relative;font-size:12px;color:#94A3B8;text-align:center;margin:13px 0 0">🔢 Digits Over/Under • 💥 Multiplier line • 📈 MT5 candles</p>
+index.html:162 <div class="icon">📈</div><h3>MT5 Charts</h3>
+index.html:166 <li>Draw trend line, support and resistance</li>
+index.html:167 <li>Check Market Insight, RSI and trend</li>
+index.html:172 <a class="btn teal" href="app.html?symbol=frxEURUSD&type=mt5">Practice MT5 Demo →</a>
+index.html:204 <tr><td>📈 MT5</td><td>Candlesticks</td><td>Analysis and trend</td><td>Forex, Gold, Crypto, Indices</td><td>TP / SL / candle</td></tr>
+index.html:229 <div class="step"><span class="num">3</span><h3>📈 Trade Demo</h3><p>$10,000 practice. MT5, Digits and Multiplier, all Nairobi time.</p></div>
+index.html:235 <p class="sub">Tap any market to open it. Volatility opens Digits, Boom/Crash opens Multiplier, Forex/Gold opens MT5. Weekday markets auto-open Monday 01:00 EAT.</p>
+index.html:239 <div class="mCard" onclick="openSymbol('frxEURUSD','mt5')"><b>EUR/USD</b><small>Forex • 📈 MT5 • Weekday EAT</small><div class="price" data-price="1.0845">1.08450</div><div class="chg up">▲ +0.12% today</div></div>
+index.html:240 <div class="mCard" onclick="openSymbol('frxXAUUSD','mt5')"><b>Gold</b><small>XAU/USD • 📈 MT5 • Weekday EAT</small><div class="price" data-price="2650">2,650.00</div><div class="chg up">▲ +0.68% today</div></div>
+index.html:241 <div class="mCard" onclick="openSymbol('cryBTCUSD','mt5')"><b>BTC/USD</b><small>Crypto • 📈 MT5 • 24/7</small><div class="price" data-price="97000">97,000.00</div><div class="chg down">▼ -0.84% today</div></div>
+index.html:242 <div class="mCard" onclick="openSymbol('frxGBPUSD','mt5')"><b>GBP/USD</b><small>Forex • 📈 MT5 • Weekday EAT</small><div class="price" data-price="1.2720">1.27200</div><div class="chg up">▲ +0.09% today</div></div>
+index.html:243 <div class="mCard" onclick="openSymbol('OTC_SPC','mt5')"><b>US 500</b><small>Stock Index • 📈 MT5 • Weekday EAT</small><div class="price" data-price="5980">5,980.00</div><div class="chg up">▲ +0.35% today</div></div>
+index.html:247 <div class="mCard" onclick="openSymbol('frxXAGUSD','mt5')"><b>Silver</b><small>XAG/USD • 📈 MT5 • Weekday EAT</small><div class="price" data-price="31.20">31.20</div><div class="chg up">▲ +0.44% today</div></div>
+index.html:248 <div class="mCard" onclick="openSymbol('cryETHUSD','mt5')"><b>ETH/USD</b><small>Crypto • 📈 MT5 • 24/7</small><div class="price" data-price="3400">3,400.00</div><div class="chg up">▲ +1.08% today</div></div>
+index.html:255 <div class="card"><div class="icon">📈</div><h3>MT5 Charts</h3><p>SELL 0.01 BUY, timeframes, drawing, candle countdown in EAT.</p></div>
+index.html:259 <div class="card"><div class="icon">🧠</div><h3>Market Insight</h3><p>BUY, SELL or WAIT with confidence, RSI and trend.</p></div>
+index.html:272 <div class="lesson" onclick="location.href='app.html'"><div><b>5. MT5, Digits or Multiplier?</b><small>Choose your platform</small></div><span>→</span></div>
+index.html:289 <div class="tCard"><p>"Digits, Multiplier and MT5 are separate and clean. Nairobi time helps."</p><b>⭐⭐⭐⭐⭐ Sara M.</b><br><small>Nairobi • Digits Trader</small></div>
+index.html:290 <div class="tCard"><p>"Quotes, Charts, Trade like MT5, but built for beginners."</p><b>⭐⭐⭐⭐⭐ Alex P.</b><br><small>Boom Trader</small></div>
+index.html:299 <details><summary>Which platform should a beginner start?</summary><p>MT5 Demo for learning charts, Digits Demo for simple Over/Under, Multiplier Demo with x20 and small stake. Never start Real before Demo practice.</p></details>
+index.html:322 <a href="app.html?symbol=frxEURUSD&type=mt5">EUR/USD • MT5</a>
+index.html:323 <a href="app.html?symbol=frxGBPUSD&type=mt5">GBP/USD • MT5</a>
+index.html:324 <a href="app.html?symbol=frxUSDJPY&type=mt5">USD/JPY • MT5</a>
+index.html:325 <a href="app.html?symbol=frxXAUUSD&type=mt5">Gold • MT5</a>
+index.html:326 <a href="app.html?symbol=frxXAGUSD&type=mt5">Silver • MT5</a>
+index.html:328 <a href="app.html?symbol=cryETHUSD&type=mt5">ETH/USD • MT5</a>
+index.html:329 <a href="app.html?symbol=OTC_SPC&type=mt5">US 500 • MT5</a>
+index.html:330 <a href="app.html?symbol=OTC_NDX&type=mt5">US Tech 100 • MT5</a>
+index.html:331 <a href="app.html?symbol=OTC_DJI&type=mt5">Wall Street 30 • MT5</a>
+index.html:332 <a href="app.html?symbol=OTC_FTSE&type=mt5">UK 100 • MT5</a>
+index.html:333 <a href="app.html?symbol=OTC_GDAXI&type=mt5">Germany 40 • MT5</a>
+index.html:335 <div><h4>Learn</h4><a href="#learn">MT5 • Digits • Multiplier</a><a href="#academy">Academy</a><a href="#how">How it works</a><a href="#copy">Copy NOKYEE</a></div>
+index.html:370 function drawMini(){
+index.html:378 function drawDigitsMini(){
+index.html:385 drawMini();drawDigitsMini();
+index.html:387 heights.shift();heights.push(45+Math.floor(Math.random()*85));drawMini();drawDigitsMini();
+academy.js:3 {title:"What is a Candlestick?",icon:"🕯️",time:"1 min",visual:'<div class="acadVisual"><div class="candleDemo"><div class="cdCol"><span class="cdLabel up">GREEN = UP</span><div class="cdCandle upC"><i></i></div><small>Close higher than Open</small></div><div class="cdArrow">→</div><div class="cdCol"><span class="cdLabel down">RED = DOWN</span><div class="cdCandle downC"><i></i></div><small>Close lower than Open</small></div></div><div class="acadCaption">BUY wins on <b class="up">green</b> • SELL wins on <b class="down">red</b></div></div>',body:"<p>Each candle is one time period: <b>1m 5m 15m 1H 4H 1D</b>.</p><p>When countdown hits <b>00:00</b>, candle closes. Draw rectangles/arrows to plan before you trade.</p>"},
+academy.js:4 {title:"BUY, SELL & Market Insight",icon:"📈",time:"1 min",visual:'<div class="acadVisual"><div class="signalDemo"><div class="sigBox buyBox">▲ BUY<span>72% UPTREND</span></div><div class="sigBox waitBox">WAIT<span>52% No edge</span></div><div class="sigBox sellBox">▼ SELL<span>71% DOWNTREND</span></div></div></div>',body:"<p><b>Market Insight</b> analyzes trend + RSI. WAIT = no direction, professionals wait. You do not have to trade every candle.</p><p>Use top bar: <b>SELL | 0.01 | BUY</b>. Tap 0.01 to edit stake, SL and TP.</p>"},
+academy.js:6 {title:"How to Manage Risk",icon:"🛡️",time:"2 min",visual:'<div class="acadVisual"><div class="riskCards"><div><small>Per Trade</small><b class="up">Max 2%</b></div><div><small>Per Day</small><b class="down">Stop -5%</b></div><div><small>Win Goal</small><b>+3% Stop</b></div></div><div class="acadCaption">Protect capital first</div></div>',body:"<p><b>2% Rule:</b> max 2% per trade.</p><p><b>Daily limit:</b> lose 5% stop, win 3% consider stopping. No revenge trading.</p><p><b>Plan:</b> draw, check Insight, set stake/TP/SL, click once. Check Trade + History after.</p>"},
+academy.js:176 document.body.classList.remove("guide-insight","guide-draw","guide-trade");
+academy.js:184 document.body.classList.toggle("guide-draw",guideStep===2);
+app.js:59 if (name === "trading") { drawChart(); moveDigitArrow(); }
+app.js:304 drawChart();
+app.js:603 function drawChart() {
+app.js:650 drawChart();
+app.js:653 chartEl.addEventListener("mouseleave", () => { mouse = null; drawChart(); });
+deriv-auth.js:25 if(typeof renderMt5Trade==="function"&&typeof mt5Screen!=="undefined"&&mt5Screen==="trade")renderMt5Trade();
+deriv-auth.js:26 if(typeof renderMt5More==="function"&&typeof mt5Screen!=="undefined"&&mt5Screen==="more")renderMt5More();
+deriv-auth.js:28 var w=document.getElementById("walletDrawer");
+deriv-auth.js:145 html+='<button class="btn dark" onclick="derivWithdraw()">➖ Withdraw</button></div>';
+deriv-auth.js:147 html+='<small style="color:#64748B;display:block;margin-top:10px;text-align:center">Deposit/Withdraw opens Deriv Cashier securely.</small></div>';
+deriv-auth.js:151 function derivWithdraw(){window.open("https://app.deriv.com/cashier/withdrawal","_blank");}
+drawing.js:1 // NOKYEE DRAWING TOOLS — Like TradingView
+drawing.js:2 var drawTool="cursor",drawings=[],drawingNow=null;
+drawing.js:3 function setDrawTool(tool,btn){
+drawing.js:4 drawTool=tool;
+drawing.js:5 var b=document.querySelectorAll(".drawBtn");
+drawing.js:7 var c=document.getElementById("drawCanvas");
+drawing.js:18 function clearDrawings(){
+drawing.js:19 drawings=[];drawingNow=null;redrawDrawings();
+drawing.js:20 if(typeof showToast==="function")showToast("🧹 Drawings cleared",true);
+drawing.js:22 function undoDrawing(){
+drawing.js:23 if(!drawings.length){
+drawing.js:27 drawings.pop();redrawDrawings();
+drawing.js:29 function setupDrawing(){
+drawing.js:31 var canvas=document.getElementById("drawCanvas");
+drawing.js:40 redrawDrawings();
+drawing.js:51 if(drawTool==="cursor")return;
+drawing.js:54 if(drawTool==="hline"){
+drawing.js:55 drawings.push({type:"hline",x1:0,y1:p.y,x2:canvas.width,y2:p.y});
+drawing.js:56 redrawDrawings();
+drawing.js:59 drawingNow={type:drawTool,x1:p.x,y1:p.y,x2:p.x,y2:p.y};
+drawing.js:62 if(!drawingNow)return;
+drawing.js:65 drawingNow.x2=p.x;drawingNow.y2=p.y;
+drawing.js:66 redrawDrawings();
+drawing.js:69 if(!drawingNow)return;
+drawing.js:71 if(Math.abs(drawingNow.x2-drawingNow.x1)>4||Math.abs(drawingNow.y2-drawingNow.y1)>4){
+drawing.js:72 drawings.push(drawingNow);
+drawing.js:74 drawingNow=null;
+drawing.js:75 redrawDrawings();
+drawing.js:86 function drawShape(ctx,s){
+drawing.js:113 function redrawDrawings(){
+drawing.js:114 var canvas=document.getElementById("drawCanvas");if(!canvas)return;
+drawing.js:117 for(var i=0;i<drawings.length;i++)drawShape(ctx,drawings[i]);
+drawing.js:118 if(drawingNow)drawShape(ctx,drawingNow);
+drawing.js:120 window.addEventListener("load",function(){setTimeout(setupDrawing,500);});
+trading.js:1 // NOKYEE TRADES — MT5 + Digits + Multiplier + Real Deriv + Nairobi EAT
+trading.js:13 var symbol="BOOM1000",granularity=3600,ws=null,candles=[],balance=10000,demoBalance=10000,realBalance=0,mode="demo",isLive=false,simTimer=null,lastPrice=12450,positions=[],posId=0,userName="Guest",currentSignal="WAIT",currentConf=0;
+trading.js:25 function toggleSettings(){el("settingsDrawer").classList.toggle("hidden");}
+trading.js:26 function toggleWallet(){var w=el("walletDrawer");if(w)w.classList.toggle("hidden");renderWallet();if(mode==="real"&&typeof loadDerivAccounts==="function")loadDerivAccounts(true);}
+trading.js:68 if(typeof renderQuotes==="function"&&typeof mt5Screen!=="undefined"&&mt5Screen==="quotes")renderQuotes();
+trading.js:158 if(typeof renderMt5Trade==="function"&&typeof mt5Screen!=="undefined"&&mt5Screen==="trade")renderMt5Trade();
+trading.js:171 ? '<h4>💳 Deriv Cashier</h4><div class="depGrid" style="grid-template-columns:1fr 1fr"><button onclick="derivDeposit()">➕ Deposit on Deriv</button><button onclick="derivWithdraw()">➖ Withdraw on Deriv</button></div><p class="muted small">Opens Deriv Cashier securely. NOKYEE never handles your money.</p>'
+trading.js:172 : '<h4>💳 Deposit — Demo</h4><div class="depGrid"><button onclick="depositDemo(10)">+$10</button><button onclick="depositDemo(50)">+$50</button><button onclick="depositDemo(100)">+$100</button><button onclick="depositDemo(500)">+$500</button><button onclick="depositDemo(1000)">+$1,000</button><button onclick="depositDemo(10000)">+$10,000</button></div><div class="depCustom"><input id="depAmount" type="number" placeholder="Custom amount $" min="1"><button class="btn teal" onclick="depositCustom()">Deposit</button></div><h4>🏧 Withdraw — Demo</h4><div class="depCustom"><input id="withAmount" type="number" placeholder="Withdraw amount $" min="1"><button class="btn red" onclick="withdrawDemo()">Withdraw</button></div>';
+trading.js:181 function withdrawDemo(){if(mode!=="demo"){derivWithdraw();return;}var a=parseFloat(el("withAmount").value)||0;if(a<1){showToast("Enter amount $1+",false);return;}if(a>balance){showToast("Withdraw > balance "+money(balance),false);return;}balance-=a;demoBalance=balance;saveState();updateBalanceDisplay();updateRisk();addTx("Withdraw",-a,"Demo");renderWallet();showToast("✅ Withdrew "+money(a),true);}
+trading.js:187 if(granularity>=86400)return d.toLocaleDateString("en-GB",{timeZone:"Africa/Nairobi",day:"2-digit",month:"short"});
+trading.js:188 if(granularity>=3600)return d.toLocaleString("en-GB",{timeZone:"Africa/Nairobi",day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit",hour12:false});
+trading.js:191 function candleStart(epochSec){return Math.floor(epochSec/granularity)*granularity;}
+trading.js:198 timeScale:{timeVisible:true,secondsVisible:false,barSpacing:8,rightOffset:4,borderColor:"#22304F",tickMarkFormatter:function(t){return fmtTickNairobi(t);}},
+trading.js:246 chart.applyOptions({timeScale:{secondsVisible:m==="line",barSpacing:m==="line"?4:8,rightOffset:4}});
+trading.js:312 var h='<div class="mt5SectionTitle">🟢 24/7 MARKETS • Nairobi '+nairobiNow()+' EAT</div>',lastGroup="";
+trading.js:317 if(!is24_7(m.id)&&!weekdayTitle){weekdayTitle=true;lastGroup="";h+='<div class="mt5SectionTitle">🏛️ WEEKDAY • Mon 01:00 - Sat 01:00 EAT</div>';}
+trading.js:318 if(m.group!==lastGroup){lastGroup=m.group;h+='<div class="mt5SectionTitle">'+m.group+'</div>';}
+trading.js:328 else if(tradeType==="digits"&&!supportsDigits(s))tradeType="mt5";
+trading.js:329 else if(tradeType==="multi"&&!supportsMultiplier(s))tradeType="mt5";
+trading.js:335 var d=el("settingsDrawer");if(d&&!d.classList.contains("hidden"))toggleSettings();
+trading.js:353 safe(function(){el("tfBar").addEventListener("click",function(e){var btn=e.target.closest?e.target.closest("button"):e.target;if(!btn||!btn.dataset.tf)return;granularity=parseInt(btn.dataset.tf,10);var b=document.querySelectorAll("#tfBar button");for(var i=0;i<b.length;i++)b[i].classList.toggle("active",b[i]===btn);buildHistory();updateCountdown();if(isLive&&ws&&ws.readyState===1){try{ws.send(JSON.stringify({forget_all:["candles"]}));}catch(err){}setTimeout(loadCandles,200);}showToast("⏱️ Timeframe "+btn.textContent+" • Nairobi EAT",true);});});
+trading.js:368 if(!isMarketOpen()||/^R_/.test(symbol)){copyLogMsg("⏳ NOKYEE waiting — switch to MT5 market.");setTimeout(function(){if(t.copying)doCopyTrade();},30000);return;}
+trading.js:400 var t=now-((closes.length-1-j)*granularity);
+trading.js:414 var now=Math.floor(Date.now()/1000),next=candleStart(now)+granularity,left=Math.max(0,next-now);
+trading.js:417 e.textContent=granularity>=3600?(pad(h)+":"+pad(m)+":"+pad(s)):(pad(m)+":"+pad(s));
+trading.js:435 if(typeof renderMt5Trade==="function"&&typeof mt5Screen!=="undefined"&&mt5Screen==="trade")renderMt5Trade();
+trading.js:497 function loadCandles(){if(!ws||ws.readyState!==1)return;ws.send(JSON.stringify({ticks_history:symbol,adjust_start_time:1,count:160,end:"latest",style:"candles",granularity:granularity,subscribe:1}));}
+trading.js:551 if(el("aiReason"))el("aiReason").textContent=!isMarketOpen()?"Closed weekend. Opens Mon 01:00 EAT.":signal==="WAIT"?"No clear edge. Wait for next candle.":signal+" — Trend "+trend+", RSI "+r.toFixed(0);
+trading.js:600 if(!confirm("🔴 REAL "+label+"\n"+getMarket().name+" • Stake $"+stake+(isMulti?" • x"+mult+" • TP $"+tp+" • SL $"+sl:" • Duration "+Math.max(1,Math.round(granularity/60))+" min")+"\nBalance "+money(balance)+"\nContinue?"))return;
+trading.js:605 :{amount:stake,contract_type:dir==="BUY"?"CALL":"PUT",symbol:symbol,duration:Math.max(1,Math.round(granularity/60)),duration_unit:"m"};

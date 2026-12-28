@@ -678,3 +678,18 @@ body:not(.mt5-charts) .tradeTypeBar{display:none!important}
   .digitsPanel{padding:11px 9px}
   .chartWrap{height:44vh!important;min-height:320px!important}
 }
+/* NOKYEE WIDE LAYOUT FIX */
+html,body{overflow-x:hidden!important;overflow-y:auto!important}
+.layout{grid-template-columns:minmax(0,1fr) 340px!important;height:auto!important;width:100%!important}
+main{min-width:0!important}
+.chartWrap{width:100%!important}
+#chart{width:100%!important;height:100%!important}
+@media(min-width:901px){
+  .chartWrap{height:calc(100dvh - 400px)!important;min-height:320px!important}
+  aside.right{max-height:calc(100dvh - 220px)!important;overflow-y:auto!important}
+  .mt5Nav{left:0!important;right:0!important;max-width:none!important;transform:none!important;border-radius:0!important}
+}
+@media(max-width:900px){
+  .layout{grid-template-columns:1fr!important}
+  .chartWrap{height:52dvh!important;min-height:340px!important}
+}

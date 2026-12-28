@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
 <script src="deriv-auth.js?v=15"></script>
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="style.css?v=50">
 <style>
 #chart a{display:none!important}
 .drawer{z-index:13000!important}.gate{z-index:20000!important}
@@ -290,8 +290,8 @@ body.multi-mode .layout{grid-template-columns:1fr!important}
 </nav>
 <div id="toast" class="toast hidden"></div>
 
-<script src="trading.js?v=15"></script>
-<script src="academy.js?v=14"></script>
+<script src="trading.js?v=124"></script>
+<script src="academy.js?v=99"></script>
 <script src="drawing.js?v=14"></script>
 <script>
 var mt5Screen=(localStorage.getItem('nokyeetrades_mt5_screen')||"charts"),tradeType=(["mt5","digits","multi"].indexOf(localStorage.getItem('nokyeetrades_trade_type'))>=0?localStorage.getItem('nokyeetrades_trade_type'):"mt5"),digitBarrier=5;function liveNow(){if(typeof isLive!=="undefined"&&isLive){window._everLive=true;return true;}return !!(window._everLive&&Date.now()<(window._switchingUntil||0));}
@@ -347,7 +347,7 @@ function syncTradeType(){try{localStorage.setItem('nokyeetrades_trade_type',trad
   }
 }
 function setMultiplier(v){
-  document.getElementById("multiplier").value=String(v);
+  document.getElementById("multiplier").value=String(v);try{localStorage.setItem("nokyee_multiplier",String(v));}catch(e){}
   renderMulti();
   if(typeof updateMultiLines==="function")updateMultiLines();
 }
@@ -598,7 +598,27 @@ setInterval(function(){
   }
 })();
 try{var _sv=localStorage.getItem('nokyeetrades_symbol_'+tradeType);if(_sv&&_sv!==symbol&&ttMarkets().some(function(m){return m.id===_sv;}))switchMarket(_sv);}catch(e){}if(!ttMarkets().some(function(m){return m.id===symbol;}))switchMarket(ttDefault(tradeType));
-syncOrderBar();syncTradeBalance();syncTradeType();if(mt5Screen&&mt5Screen!=="charts")showMt5(mt5Screen);
+try{var _mv=localStorage.getItem("nokyee_multiplier");if(["20","50","100","200"].indexOf(_mv)>=0)document.getElementById("multiplier").value=_mv;}catch(e){}syncOrderBar();syncTradeBalance();syncTradeType();if(typeof renderMulti==="function")renderMulti();if(typeof updateMultiLines==="function")updateMultiLines();if(mt5Screen&&mt5Screen!=="charts")showMt5(mt5Screen);
 setInterval(function(){var e=document.getElementById("multiStatus");if(e){e.textContent=(mode==="real"?"🔴 REAL • ":"")+(liveNow()?"● LIVE":"● CONNECTING");e.style.color=liveNow()?"#00D68F":"#FFC107";}},500);
+</script>
+<style id="nokyeefix1">
+.chartArea{display:flex!important;flex-direction:column!important}
+.chartWrap{order:1!important;width:100%!important}
+.drawToolbar{order:2!important;flex-direction:row!important;width:100%!important;height:auto!important;justify-content:space-around!important;padding:6px 4px!important;position:static!important}
+.drawBtn{width:42px!important;height:38px!important;font-size:17px!important}
+.candleTimer{position:static!important;display:inline-flex!important;gap:4px;align-items:center;background:#16203A;border:1px solid #22304F;border-radius:999px;padding:3px 8px;font-size:11px;color:#94A3B8}
+.candleTimer b{color:#00D68F}
+.chartHead{flex-wrap:wrap!important;gap:6px!important}
+</style>
+<script>
+(function(){
+ var t=document.querySelector(".candleTimer"),h=document.querySelector(".chartHead");
+ if(t&&h)h.appendChild(t);
+ setInterval(function(){
+   var top=document.getElementById("mt5TopBar"),ai=document.querySelector(".aiCard");
+   if(ai)ai.style.display=(top&&top.style.display!=="none")?"none":"";
+ },500);
+ [300,900,1800].forEach(function(ms){setTimeout(function(){if(typeof fitChart==="function")fitChart();},ms);});
+})();
 </script>
 </body></html>
