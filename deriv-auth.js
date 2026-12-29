@@ -348,3 +348,10 @@ function isTokenExpired(){var expiry=parseInt(localStorage.getItem("deriv_token_
 function isDerivLoggedIn(){return !!getDerivToken()&&!isTokenExpired();}
 
 window.addEventListener("DOMContentLoaded",handleDerivOAuthCallback);
+window.addEventListener("DOMContentLoaded",function(){
+  var q=new URLSearchParams(window.location.search);
+  if(q.get("deriv")==="signup"&&!q.get("code")){
+    window.history.replaceState({},document.title,window.location.pathname);
+    if(!isDerivLoggedIn())openDerivPartnerSignup();
+  }
+});
