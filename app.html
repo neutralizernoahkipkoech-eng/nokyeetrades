@@ -128,12 +128,12 @@ body.multi-mode .layout{grid-template-columns:1fr!important}
 
 <div class="layout"><main>
 <div class="tradeTypeBar">
-<button id="tt-mt5" class="active" onclick="setTradeType('mt5')">📈 MT5</button>
+<button id="tt-mt5" class="active" onclick="setTradeType('mt5')">📈 Terminal</button>
 <button id="tt-digits" onclick="setTradeType('digits')">🔢 Digits</button>
 <button id="tt-multi" onclick="setTradeType('multi')">💥 Multiplier</button>
 </div>
 <div class="tradeTypeMarketBar">
-<small id="tradeTypeLabel">📈 MT5 Markets</small>
+<small id="tradeTypeLabel">📈 NOKYEE Terminal</small>
 <select id="tradeTypeMarket" onchange="switchTradeTypeMarket(this.value)"></select>
 </div>
 <div class="mt5TopBar" id="mt5TopBar">
@@ -290,7 +290,7 @@ body.multi-mode .layout{grid-template-columns:1fr!important}
 </nav>
 <div id="toast" class="toast hidden"></div>
 
-<script src="trading.js?v=124"></script>
+<script src="trading.js?v=125"></script>
 <script src="academy.js?v=99"></script>
 <script src="drawing.js?v=14"></script>
 <script>
@@ -320,7 +320,7 @@ function setTradeType(t){tradeType=t;window._switchingUntil=Date.now()+30000;try
     switchMarket(ttDefault(t));
   }
   syncTradeType();syncOrderBar();
-  showToast((t==="digits"?"🔢 Digits":t==="multi"?"💥 Multiplier":"📈 MT5")+" • "+getMarket().name,true);
+  showToast((t==="digits"?"🔢 Digits":t==="multi"?"💥 Multiplier":"📈 Terminal")+" • "+getMarket().name,true);
 }
 function switchTradeTypeMarket(id){window._switchingUntil=Date.now()+30000;try{localStorage.setItem('nokyeetrades_symbol_'+tradeType,id);}catch(e){}switchMarket(id);syncOrderBar();syncTradeType();}
 function syncTradeType(){try{localStorage.setItem('nokyeetrades_trade_type',tradeType);if(typeof symbol!=="undefined"&&symbol)localStorage.setItem('nokyeetrades_symbol_'+tradeType,symbol);}catch(e){}
@@ -333,12 +333,12 @@ function syncTradeType(){try{localStorage.setItem('nokyeetrades_trade_type',trad
   document.getElementById("digitsPanel").classList.toggle("hidden",tradeType!=="digits");
   document.getElementById("multiPanel").classList.toggle("hidden",tradeType!=="multi");
   document.getElementById("mt5TopBar").style.display=tradeType==="mt5"?"":"none";
-  var labels={mt5:"📈 MT5 Markets",digits:"🔢 Digits Markets",multi:"💥 Multiplier Markets"};
+  var labels={mt5:"📈 NOKYEE Terminal",digits:"🔢 Digits Markets",multi:"💥 Multiplier Markets"};
   document.getElementById("tradeTypeLabel").textContent=labels[tradeType];
   document.getElementById("tradeTypeMarket").innerHTML=ttMarkets().map(function(m){
     return '<option value="'+m.id+'"'+(m.id===symbol?" selected":"")+'>'+m.name+(!ttOpen(m.id)?" • CLOSED Mon 01:00 EAT":"")+'</option>';
   }).join("");
-  if(typeof setChartMode==="function")setChartMode(tradeType==="multi"?"line":"candle");
+  if(typeof setChartMode==="function")setChartMode("line");
   if(tradeType==="digits")renderDigits();
   if(tradeType==="multi")renderMulti();
   if(tradeType!=="digits"){
@@ -479,7 +479,7 @@ function renderMt5Trade(){
   box.innerHTML=open.slice().reverse().map(function(p){
     var pnl=calcPnl(p),col=pnl>=0?"#00D68F":"#FF5C6C";
     var label=p.digits?p.dir:p.multi?(p.dir==="BUY"?"UP":"DOWN"):(p.dir==="BUY"?"buy":"sell");
-    var kind=p.digits?"Digits":p.multi?"Multiplier x"+p.mult:"MT5";
+    var kind=p.digits?"Digits":p.multi?"Multiplier x"+p.mult:"Terminal";
     return '<div class="mt5Pos'+((p.dir==="SELL"||p.dir==="UNDER")?" sell":"")+'"><div class="mt5PosTop"><div><b>'+(p.real?"🔴 REAL ":"")+disp(p.symbol)+', '+label+' $'+p.stake+'</b><br><small>'+kind+' • '+fmtFor(p.symbol,p.entry)+' → '+fmtFor(p.symbol,p.currentSpot||getPriceFor(p.symbol))+(p.copy?" • Copy NOKYEE":"")+(p.contractId?" • Contract "+p.contractId:"")+'</small><br><small>TP $'+(p.tp||0)+' • SL $'+(p.sl||0)+'</small></div>'
       +'<div class="mt5Profit" style="color:'+col+'">'+(pnl>=0?"+":"")+pnl.toFixed(2)+'</div></div>'
       +'<button class="btn red smallBtn" style="margin-top:10px" onclick="closePosition('+p.id+');setTimeout(renderMt5Trade,600)">Close Position</button></div>';
@@ -621,4 +621,4 @@ setInterval(function(){var e=document.getElementById("multiStatus");if(e){e.text
  [300,900,1800].forEach(function(ms){setTimeout(function(){if(typeof fitChart==="function")fitChart();},ms);});
 })();
 </script>
-</body></html>
+<script src="ai.js?v=125"></script></body></html>
