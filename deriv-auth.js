@@ -1,5 +1,7 @@
 // NOKYEE TRADES — deriv-auth.js — Deriv OAuth PKCE + Balance/Wallet/Cashier + Real Contracts
 var DERIV_CLIENT_ID = "359oh8nWKIz7FKyBwYgOD";
+var DERIV_PARTNER_LINK="https://t.deriv.link/?t=UHSWM5UXR8CL";
+function openDerivPartnerSignup(){connectWithDerivOAuth("signup");}
 var DERIV_API = "https://api.derivws.com";
 window.derivAccounts = [];
 window.derivSelectedAccount = null;
@@ -10,7 +12,7 @@ window.derivPending = {};
 window.derivOpenContracts = {};
 
 // Whitelist in Deriv Dashboard exactly:
-// http://localhost:5500/  http://127.0.0.1:5500/  https://nokyeetrades.netlify.app/
+// http://localhost:5500/  http://127.0.0.1:5500/  https://nokyeetrades.netlify.app/  https://nokyeetrades.vercel.app/
 function getRedirectUri(){return window.location.origin+"/";}
 function base64UrlEncode(buffer){var bytes=new Uint8Array(buffer),str="";for(var i=0;i<bytes.length;i++)str+=String.fromCharCode(bytes[i]);return btoa(str).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");}
 function randomString(length){length=length||64;var chars="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~",values=crypto.getRandomValues(new Uint8Array(length)),out="";for(var i=0;i<values.length;i++)out+=chars[values[i]%chars.length];return out;}
@@ -32,7 +34,7 @@ function syncRealEverywhere(){
 }
 
 // ---------- CONNECT ----------
-async function connectWithDerivOAuth(){
+async function connectWithDerivOAuth(mode){
   try{
     localStorage.setItem("nokyee_want_real","1");
     var codeVerifier=randomString(64),state=randomString(32);
@@ -43,6 +45,8 @@ async function connectWithDerivOAuth(){
     sessionStorage.setItem("deriv_redirect_uri",redirectUri);
     console.log("DERIV LOGIN redirect_uri =",redirectUri);
     var params=new URLSearchParams({response_type:"code",client_id:DERIV_CLIENT_ID,redirect_uri:redirectUri,scope:"trade account_manage",state:state,code_challenge:base64UrlEncode(digest),code_challenge_method:"S256"});
+    params.set("t","UHSWM5UXR8CL");
+    if(mode==="signup")params.set("prompt","registration");
     window.location.href="https://auth.deriv.com/oauth2/auth?"+params.toString();
   }catch(e){console.error(e);setMsg("Login failed to start. Try again.");}
 }
