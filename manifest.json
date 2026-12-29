@@ -1,6 +1,6 @@
 {
   "name": "NOKYEE TRADES",
-  "short_name": "NOKYEE",
+  "short_name": "NOKYEE TRADES",
   "description": "Learn First. Trade Smart.",
   "start_url": "app.html",
   "scope": "./",
@@ -12,3 +12,4 @@
     {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
   ]
 }
+

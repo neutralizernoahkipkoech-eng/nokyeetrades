@@ -1,4 +1,4 @@
-var CACHE="nokyee-v1";
+var CACHE="nokyee-v2";
 self.addEventListener("install",function(e){self.skipWaiting();});
 self.addEventListener("activate",function(e){e.waitUntil(clients.claim());});
 self.addEventListener("fetch",function(e){
@@ -12,3 +12,4 @@ self.addEventListener("fetch",function(e){
     return res;
   }).catch(function(){return caches.match(e.request);}));
 });
+
