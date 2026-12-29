@@ -73,20 +73,47 @@ function analyze(){
  var mom=(c[c.length-1]-c[c.length-10])/c[c.length-10]*100;
  var atr=0;for(var i=closed.length-14;i<closed.length;i++)atr+=closed[i].high-closed[i].low;atr/=14;
  var score=0,rs=[];
- function add(v,t){score+=v;rs.push('<div class="aiR"><i style="background:'+(v>=0?"#00D68F":"#FF5C6C")+'"></i>'+t+"</div>");}
- add(e9>e21?25:-25,e9>e21?"Short-term trend up (EMA9 above EMA21)":"Short-term trend down (EMA9 below EMA21)");
- add(lastPrice>e50?20:-20,lastPrice>e50?"Price above long-term trend (EMA50)":"Price below long-term trend (EMA50)");
- add(macd>0?20:-20,macd>0?"MACD momentum bullish":"MACD momentum bearish");
- if(r>55&&r<72)add(15,"RSI strong and healthy at "+r.toFixed(0));
- else if(r<45&&r>28)add(-15,"RSI weak at "+r.toFixed(0));
- else if(r>=72)add(-10,"RSI overbought at "+r.toFixed(0)+", reversal risk");
- else if(r<=28)add(10,"RSI oversold at "+r.toFixed(0)+", bounce possible");
- else add(r>=50?5:-5,"RSI neutral at "+r.toFixed(0));
- add(mom>0?Math.min(20,mom*400):-Math.min(20,-mom*400),"10-candle momentum "+(mom>=0?"+":"")+mom.toFixed(3)+"%");
- window._aiSmooth=(typeof window._aiSmooth==='number')?window._aiSmooth*0.85+score*0.15:score;score=window._aiSmooth;var conf=Math.min(96,Math.round(Math.abs(score)));
- var prevDir=window._aiDir||0;var dir=score>=35?1:score<=-35?-1:(prevDir!==0&&Math.abs(score)>=15&&((score>0)===(prevDir>0))?prevDir:0);window._aiDir=dir;
+function add(v,txt){score+=v;rs.push('<div class="aiR"><i style="background:'+(v>=0?"#00D68F":"#FF5C6C")+'"></i>'+txt+"</div>");}
+var isMulti=(typeof tradeType!=="undefined"&&tradeType==="multi");
+var atrPct=lastPrice?atr/lastPrice*100:0;
+if(isMulti){
+  var mom20=(c[c.length-1]-c[c.length-21])/c[c.length-21]*100;
+  add(e21>e50?30:-30,e21>e50?"Long trend up (EMA21 above EMA50)":"Long trend down (EMA21 below EMA50)");
+  add(lastPrice>e50?25:-25,lastPrice>e50?"Price above EMA50, hold UP side":"Price below EMA50, hold DOWN side");
+  add(mom20>0?Math.min(20,mom20*300):-Math.min(20,-mom20*300),"20-candle momentum "+mom20.toFixed(3)+"%");
+  if(r>52&&r<70)add(15,"RSI healthy trend at "+r.toFixed(0));
+  else if(r<48&&r>30)add(-15,"RSI weak trend at "+r.toFixed(0));
+  else add(r>=50?5:-5,"RSI extreme at "+r.toFixed(0)+", careful");
+  var trendSign=e21>e50?1:-1;
+  if(atrPct>=0.03&&atrPct<=0.35)add(10*trendSign,"Volatility good for multiplier, ATR "+atrPct.toFixed(3)+"%");
+  else add(-10*trendSign,atrPct<0.03?"Too quiet, multiplier will crawl":"Too wild, stop-out risk, ATR "+atrPct.toFixed(3)+"%");
+  window._aiMultSuggest=atrPct<0.05?200:atrPct<0.12?100:atrPct<0.25?50:20;
+}else{
+  var mom5=(c[c.length-1]-c[c.length-6])/c[c.length-6]*100;
+  add(e9>e21?25:-25,e9>e21?"Short trend up (EMA9 above EMA21)":"Short trend down (EMA9 below EMA21)");
+  add(macd>0?20:-20,macd>0?"MACD bullish for this candle":"MACD bearish for this candle");
+  add(mom5>0?Math.min(20,mom5*600):-Math.min(20,-mom5*600),"5-candle momentum "+mom5.toFixed(3)+"%");
+  add(lastPrice>e21?15:-15,lastPrice>e21?"Price above EMA21":"Price below EMA21");
+  if(r>=72)add(-20,"RSI overbought "+r.toFixed(0)+", expiry reversal risk");
+  else if(r<=28)add(20,"RSI oversold "+r.toFixed(0)+", bounce for expiry");
+  else add(r>=50?10:-10,"RSI at "+r.toFixed(0));
+}
+var alpha=isMulti?0.10:0.25;
+var key=isMulti?"_aiSmoothM":"_aiSmoothT";
+window[key]=(typeof window[key]==="number")?window[key]*(1-alpha)+score*alpha:score;
+score=window[key];
+var conf=Math.min(96,Math.round(Math.abs(score)));
+var enter=isMulti?45:30, exit=isMulti?25:12;
+var dkey=isMulti?"_aiDirM":"_aiDirT";
+var prevDir=window[dkey]||0;
+var dir=score>=enter?1:score<=-enter?-1:(prevDir!==0&&Math.abs(score)>=exit&&((score>0)===(prevDir>0))?prevDir:0);
+if(!isMulti&&typeof granularity!=="undefined"&&granularity>=60){
+  var into=Math.floor(Date.now()/1000)%granularity;
+  if(into>granularity*0.75){dir=0;rs.push('<div class="aiR"><i style="background:#FFC857"></i>Late in candle, wait for next candle entry</div>');}
+}
+window[dkey]=dir;
  var col=dir>0?"#00D68F":dir<0?"#FF5C6C":"#FFC857";
- var _isM=(typeof tradeType!=="undefined"&&tradeType==="multi");window._aiMulti={dir:dir,conf:conf,mult:conf>=85?200:conf>=70?100:50};$("aiSignal").textContent=dir===0?"WAIT":(_isM?(conf>=75?(dir>0?"STRONG UP":"STRONG DOWN"):(dir>0?"UP":"DOWN")):(conf>=75?(dir>0?"STRONG BUY":"STRONG SELL"):(dir>0?"BUY":"SELL")));
+ var _isM=(typeof tradeType!=="undefined"&&tradeType==="multi");window._aiMulti={dir:dir,conf:conf,mult:(window._aiMultSuggest||50)};$("aiSignal").textContent=dir===0?"WAIT":(_isM?(conf>=75?(dir>0?"STRONG UP":"STRONG DOWN"):(dir>0?"UP":"DOWN")):(conf>=75?(dir>0?"STRONG BUY":"STRONG SELL"):(dir>0?"BUY":"SELL")));
  $("aiSignal").style.color=col;
  $("aiPct").textContent=conf+"%";
  $("aiRing").style.background="conic-gradient("+col+" "+(conf*3.6)+"deg,#1B2745 0deg)";
@@ -94,8 +121,8 @@ function analyze(){
  $("aiMark").style.left="calc("+((score+100)/2)+"% - 2px)";
  var fig=$(dir<0?"topSellPrice":"topBuyPrice");
  $("aiEntry").textContent=(fig&&fig.textContent.trim()&&fig.textContent.trim()!=="-")?fig.textContent.trim():fmt(lastPrice);
- $("aiSL").textContent=dir?fmt(lastPrice-dir*atr*1.5):"-";
- $("aiTP").textContent=dir?fmt(lastPrice+dir*atr*2.5):"-";
+ $("aiSL").textContent=dir?fmt(lastPrice-dir*atr*(_isM?2:1)):"-";
+ $("aiTP").textContent=dir?fmt(lastPrice+dir*atr*(_isM?3:1.5)):"-";
  $("aiRSI").textContent=r.toFixed(0);
  $("aiTrend").textContent=Math.abs(e9-e21)<atr*0.15?"SIDEWAYS":(e9>e21?"BULLISH":"BEARISH");
  $("aiRegime").textContent=Math.abs(e9-e21)>atr*0.4?"TRENDING":"RANGING";
