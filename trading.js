@@ -423,9 +423,9 @@ function ensureFormingCandle(){
   var t=candleStart(Math.floor(Date.now()/1000)+(window._serverOffset||0)),last=candles[candles.length-1];
   if(t<=last.time)return;
   var follow=chartAtEdge(),pc=last.close;onCandleClose(last);
-  for(var ft=last.time+granularity;ft<t;ft+=granularity)candles.push({time:ft,open:pc,high:pc,low:pc,close:pc});
+  
   var price=(window._tickSymbol===symbol&&lastPrice)?lastPrice:pc;
-  var bar={time:t,open:pc,high:Math.max(pc,price),low:Math.min(pc,price),close:price};
+  var bar={time:t,open:price,high:price,low:price,close:price};
   candles.push(bar);if(chartMode!=="line")renderRenko();followChart(follow);updatePriceLine();
 }
 setInterval(ensureFormingCandle,500);
@@ -511,9 +511,9 @@ function loadCandles(){if(!ws||ws.readyState!==1){connectWS();return;}ws.send(JS
 function handleCandles(list){
   var map={};
   for(var i=0;i<list.length;i++){var t=candleStart(list[i].epoch);map[t]={time:t,open:parseFloat(list[i].open),high:parseFloat(list[i].high),low:parseFloat(list[i].low),close:parseFloat(list[i].close)};}
-  candles=Object.keys(map).map(function(k){return map[k];}).sort(function(a,b){return a.time-b.time;});var filled=[];for(var fi=0;fi<candles.length;fi++){if(filled.length){var pc5=filled[filled.length-1].close;for(var ft5=filled[filled.length-1].time+granularity;ft5<candles[fi].time;ft5+=granularity)filled.push({time:ft5,open:pc5,high:pc5,low:pc5,close:pc5});}filled.push(candles[fi]);}candles=filled;if(candles.length>600)candles=candles.slice(-600);
+  candles=Object.keys(map).map(function(k){return map[k];}).sort(function(a,b){return a.time-b.time;});if(candles.length>600)candles=candles.slice(-600);
   if(candles.length){lastPrice=candles[candles.length-1].close;getMarket().price=lastPrice;getMarket().dayOpen=candles[0].open;updateChg(getMarket());}
-  if(candles.length&&window._tickSymbol===symbol&&window._lastTickPrice&&window._lastTickEpoch){var lt=candleStart(window._lastTickEpoch),lc=candles[candles.length-1];if(lt===lc.time){lc.close=window._lastTickPrice;lc.high=Math.max(lc.high,lc.close);lc.low=Math.min(lc.low,lc.close);lastPrice=lc.close;}else if(lt>lc.time&&isMarketOpen()){var pc4=lc.close;for(var ft4=lc.time+granularity;ft4<lt;ft4+=granularity)candles.push({time:ft4,open:pc4,high:pc4,low:pc4,close:pc4});candles.push({time:lt,open:pc4,high:Math.max(pc4,window._lastTickPrice),low:Math.min(pc4,window._lastTickPrice),close:window._lastTickPrice});lastPrice=window._lastTickPrice;}}
+  if(candles.length&&window._tickSymbol===symbol&&window._lastTickPrice&&window._lastTickEpoch){var lt=candleStart(window._lastTickEpoch),lc=candles[candles.length-1];if(lt===lc.time){lc.close=window._lastTickPrice;lc.high=Math.max(lc.high,lc.close);lc.low=Math.min(lc.low,lc.close);lastPrice=lc.close;}else if(lt>lc.time&&isMarketOpen()){var pc4=lc.close;candles.push({time:lt,open:window._lastTickPrice,high:window._lastTickPrice,low:window._lastTickPrice,close:window._lastTickPrice});lastPrice=window._lastTickPrice;}}
   applyPriceFormat();paintAllBodies();renderRenko();seedTickPoints();
   seedTickPoints();
   setTimeout(fitChart,80);setTimeout(fitChart,400);setTimeout(fitChart,1000);
@@ -530,8 +530,8 @@ function updateLiveCandleFromTick(price,epoch){
   if(t<last.time){last.high=Math.max(last.high,price);last.low=Math.min(last.low,price);last.close=price;if(chartMode!=="line")renderRenko();return;}
   if(t>last.time){
     var pc=last.close;onCandleClose(last);
-    for(var ft=last.time+granularity;ft<t;ft+=granularity)candles.push({time:ft,open:pc,high:pc,low:pc,close:pc});
-    last={time:t,open:pc,high:Math.max(pc,price),low:Math.min(pc,price),close:price};
+    
+    last={time:t,open:price,high:price,low:price,close:price};
     candles.push(last);if(candles.length>240)candles.shift();
   }else{last.high=Math.max(last.high,price);last.low=Math.min(last.low,price);last.close=price;}
   if(chartMode!=="line")renderRenko();followChart(follow);
@@ -544,7 +544,7 @@ function updateCandle(o){
   var last=candles[candles.length-1],follow=chartAtEdge(),isNew=!!last&&t>last.time;
   if(!last)candles=[bar];
   else if(t<last.time)return;
-  else if(t>last.time){var pc2=last.close;onCandleClose(last);for(var ft2=last.time+granularity;ft2<t;ft2+=granularity)candles.push({time:ft2,open:pc2,high:pc2,low:pc2,close:pc2});bar.open=pc2;bar.high=Math.max(bar.high,pc2);bar.low=Math.min(bar.low,pc2);candles.push(bar);}
+  else if(t>last.time){var pc2=last.close;onCandleClose(last);candles.push(bar);}
   else{var cur=candles[candles.length-1];cur.high=Math.max(cur.high,bar.high);cur.low=Math.min(cur.low,bar.low);cur.close=bar.close;bar=cur;}window._lastTickPrice=bar.close;window._tickSymbol=symbol;
   lastPrice=bar.close;getMarket().price=lastPrice;updateChg(getMarket());
   if(chartMode!=="line")renderRenko();followChart(follow);pushTickPoint(lastPrice,o.epoch);runAI();updatePositionsLive();updatePriceLine();
@@ -563,13 +563,13 @@ function runAI(){
   else if(trend==="DOWNTREND"&&r>32){signal="SELL";conf=71;}
   else if(r>75){signal="SELL";conf=64;}
   else if(r<25){signal="BUY";conf=64;}
-  currentSignal=signal;currentConf=conf;
-  var sigEl=el("aiSignal");if(sigEl){sigEl.textContent=signal;sigEl.className="sig "+signal.toLowerCase();}
-  if(el("aiConf"))el("aiConf").textContent=conf+"%";
+  if(window._aiMulti){signal=window._aiMulti.dir>0?"BUY":window._aiMulti.dir<0?"SELL":"WAIT";conf=window._aiMulti.conf;}currentSignal=signal;currentConf=conf;
+  
+  
   if(el("aiConfBig"))el("aiConfBig").textContent=conf+"%";
   if(el("aiRsi"))el("aiRsi").textContent=r.toFixed(1);
   if(el("aiTrend"))el("aiTrend").textContent=trend;
-  if(el("aiReason"))el("aiReason").textContent=!isMarketOpen()?"Closed weekend. Opens Mon 01:00 EAT.":signal==="WAIT"?"No clear edge. Wait for next candle.":signal+" — Trend "+trend+", RSI "+r.toFixed(0);
+  if(el("aiReason"))el("aiReason").textContent=signal==="WAIT"?"No clear edge. Wait for next candle.":signal+" - score confirmed, RSI "+r.toFixed(0);
   if(el("confFill"))el("confFill").style.width=conf+"%";
   if(el("aiBadge"))el("aiBadge").textContent=!isMarketOpen()?"CLOSED":conf>=70?"STRONG":"LIVE";
   if(el("tradeBarText"))el("tradeBarText").textContent="AI: "+signal+" • "+conf+"% • "+nairobiNow()+" EAT";

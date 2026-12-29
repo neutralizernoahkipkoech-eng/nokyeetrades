@@ -67,11 +67,11 @@ $("aiKill").onclick=function(){auto=false;$("aiAuto").textContent="AUTO-TRADE: O
 function analyze(){
  p.style.display=(typeof tradeType==="undefined"||tradeType==="mt5"||tradeType==="multi")?"":"none";var _am=$("aiApplyMulti");if(_am)_am.style.display=(typeof tradeType!=="undefined"&&tradeType==="multi")?"":"none";var _anchor=(typeof tradeType!=="undefined"&&tradeType==="multi")?$("multiPanel"):$("mt5TopBar");if(_anchor&&_anchor.parentNode&&p.previousElementSibling!==_anchor)_anchor.parentNode.insertBefore(p,_anchor.nextSibling);
  if(typeof candles==="undefined"||candles.length<55||!lastPrice)return;
- var c=candles.map(function(x){return x.close;});
+ var closed=candles.slice(0,-1);var c=closed.map(function(x){return x.close;});
  var e9=ema(c.slice(-40),9),e21=ema(c.slice(-60),21),e50=ema(c,50),r=rsi(c,14);
  var macd=ema(c.slice(-40),12)-ema(c.slice(-50),26);
  var mom=(c[c.length-1]-c[c.length-10])/c[c.length-10]*100;
- var atr=0;for(var i=candles.length-14;i<candles.length;i++)atr+=candles[i].high-candles[i].low;atr/=14;
+ var atr=0;for(var i=closed.length-14;i<closed.length;i++)atr+=closed[i].high-closed[i].low;atr/=14;
  var score=0,rs=[];
  function add(v,t){score+=v;rs.push('<div class="aiR"><i style="background:'+(v>=0?"#00D68F":"#FF5C6C")+'"></i>'+t+"</div>");}
  add(e9>e21?25:-25,e9>e21?"Short-term trend up (EMA9 above EMA21)":"Short-term trend down (EMA9 below EMA21)");
@@ -83,8 +83,8 @@ function analyze(){
  else if(r<=28)add(10,"RSI oversold at "+r.toFixed(0)+", bounce possible");
  else add(r>=50?5:-5,"RSI neutral at "+r.toFixed(0));
  add(mom>0?Math.min(20,mom*400):-Math.min(20,-mom*400),"10-candle momentum "+(mom>=0?"+":"")+mom.toFixed(3)+"%");
- var conf=Math.min(96,Math.round(Math.abs(score)));
- var dir=score>=30?1:score<=-30?-1:0;
+ window._aiSmooth=(typeof window._aiSmooth==='number')?window._aiSmooth*0.85+score*0.15:score;score=window._aiSmooth;var conf=Math.min(96,Math.round(Math.abs(score)));
+ var prevDir=window._aiDir||0;var dir=score>=35?1:score<=-35?-1:(prevDir!==0&&Math.abs(score)>=15&&((score>0)===(prevDir>0))?prevDir:0);window._aiDir=dir;
  var col=dir>0?"#00D68F":dir<0?"#FF5C6C":"#FFC857";
  var _isM=(typeof tradeType!=="undefined"&&tradeType==="multi");window._aiMulti={dir:dir,conf:conf,mult:conf>=85?200:conf>=70?100:50};$("aiSignal").textContent=dir===0?"WAIT":(_isM?(conf>=75?(dir>0?"STRONG UP":"STRONG DOWN"):(dir>0?"UP":"DOWN")):(conf>=75?(dir>0?"STRONG BUY":"STRONG SELL"):(dir>0?"BUY":"SELL")));
  $("aiSignal").style.color=col;
