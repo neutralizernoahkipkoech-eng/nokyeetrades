@@ -344,10 +344,11 @@ function ttDefault(t){
   var eur=list.filter(function(m){return m.id==="frxEURUSD";})[0];
   return eur?eur.id:(list[0]?list[0].id:"BOOM1000");
 }
-function setTradeType(t){tradeType=t;window._switchingUntil=Date.now()+30000;try{localStorage.setItem('nokyeetrades_trade_type',t);localStorage.setItem('nokyeetrades_last_tab','app');}catch(e){}
-  if(!ttMarkets().some(function(m){return m.id===symbol;})){
-    switchMarket(ttDefault(t));
-  }
+function setTradeType(t){try{if(typeof symbol!=="undefined"&&symbol)localStorage.setItem('nokyeetrades_symbol_'+tradeType,symbol);}catch(e){}tradeType=t;window._switchingUntil=Date.now()+30000;try{localStorage.setItem('nokyeetrades_trade_type',t);localStorage.setItem('nokyeetrades_last_tab','app');}catch(e){}
+  var _sv=null;try{_sv=localStorage.getItem('nokyeetrades_symbol_'+t);}catch(e){}
+  if(_sv&&_sv!==symbol&&ttMarkets().some(function(m){return m.id===_sv;})){switchMarket(_sv);}
+  else if(!_sv){var _d=ttDefault(t);if(_d&&_d!==symbol)switchMarket(_d);}
+  else if(!ttMarkets().some(function(m){return m.id===symbol;})){switchMarket(ttDefault(t));}
   syncTradeType();syncOrderBar();
   showToast((t==="digits"?"🔢 Digits":t==="multi"?"💥 Multiplier":"📈 Terminal")+" • "+getMarket().name,true);
 }
@@ -650,4 +651,4 @@ setInterval(function(){var e=document.getElementById("multiStatus");if(e){e.text
  [300,900,1800].forEach(function(ms){setTimeout(function(){if(typeof fitChart==="function")fitChart();},ms);});
 })();
 </script>
-<script src="ai.js?v=132"></script></body></html>
+<script src="ai.js?v=133"></script></body></html>
