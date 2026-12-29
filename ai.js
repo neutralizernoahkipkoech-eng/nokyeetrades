@@ -1,8 +1,8 @@
 ﻿(function(){
 if(document.getElementById("aiPanel"))return;
 var css=document.createElement("style");css.textContent=`
-#aiPanel{position:relative;margin:12px;padding:18px;border-radius:20px;color:#EDF3FB;font-family:Inter,system-ui,sans-serif;background:linear-gradient(165deg,#0D1730,#070D1C 60%);border:1px solid rgba(0,214,255,.28);box-shadow:0 24px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.06)}
-.drawToolbar{display:none!important}
+#aiPanel{order:7!important;position:relative;margin:14px 0 90px;padding:18px;border-radius:20px;color:#EDF3FB;font-family:Inter,system-ui,sans-serif;background:linear-gradient(165deg,#0D1730,#070D1C 60%);border:1px solid rgba(0,214,255,.28);box-shadow:0 24px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.06)}
+.drawToolbar{display:none!important}#multiPanel{order:6!important}
 .aiHd{display:flex;align-items:center;gap:10px}
 .aiLogo{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#00D6FF,#7C4DFF);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;color:#fff;box-shadow:0 8px 20px rgba(0,150,255,.4)}
 .aiTtl{font-weight:900;letter-spacing:.6px;font-size:15px}.aiSub{font-size:10px;color:#7E93B0;letter-spacing:1.2px}
@@ -50,7 +50,7 @@ var p=document.createElement("div");p.id="aiPanel";p.innerHTML=`
 <div class="aiRow"><label>MAX OPEN TRADES<select id="aiMax"><option>1</option><option selected>3</option><option>5</option><option>10</option><option>20</option></select></label>
 <label>MIN CONFIDENCE<select id="aiConfSel"><option>55</option><option>60</option><option selected>70</option><option>75</option><option>85</option></select></label>
 <label>TRADE EVERY<select id="aiEvery"><option value="10000">10 sec</option><option value="20000" selected>20 sec</option><option value="60000">1 min</option><option value="300000">5 min</option></select></label></div>
-<div class="aiRow"><button class="aiBtn off" id="aiAuto">AUTO-TRADE: OFF</button><button class="aiBtn" id="aiKill">STOP ALL</button></div>
+<div class="aiRow"><button class="aiBtn" id="aiApplyMulti" style="display:none;background:linear-gradient(135deg,#2F7CFF,#1B4FD8);color:#fff">APPLY AI x / TP / SL</button></div><div class="aiRow"><button class="aiBtn off" id="aiAuto">AUTO-TRADE: OFF</button><button class="aiBtn" id="aiKill">STOP ALL</button></div>
 <div id="aiTrades" style="margin-top:12px"></div><div id="aiLog"></div>
 <div class="aiDisc">AI combines EMA trend, MACD, RSI, momentum and volatility (ATR) for entry, stop loss and take profit. Trading carries risk and no signal is guaranteed. Test on demo first.</div>`;
 var host=document.querySelector(".chartArea");
@@ -62,9 +62,10 @@ function fmt(v){return typeof fmtFor==="function"?fmtFor(symbol,v):v.toFixed(5);
 function $(id){return document.getElementById(id);}
 function log(m){$("aiLog").innerHTML=new Date().toLocaleTimeString()+" - "+m+"<br>"+$("aiLog").innerHTML;}
 $("aiAuto").onclick=function(){auto=!auto;this.textContent="AUTO-TRADE: "+(auto?"ON":"OFF");this.className="aiBtn"+(auto?"":" off");log(auto?"Auto-trade enabled":"Auto-trade disabled");};
+window.applyAiMulti=function(){var a=window._aiMulti;if(!a)return;var stk=parseFloat(($("multiStake")||{}).value)||5;if(typeof setMultiplier==="function")setMultiplier(a.mult);if($("multiTp"))$("multiTp").value=(stk*2).toFixed(2);if($("multiSl"))$("multiSl").value=(stk*0.5).toFixed(2);if(typeof multiChanged==="function")multiChanged();log("Applied AI x"+a.mult+" TP $"+(stk*2).toFixed(2)+" SL $"+(stk*0.5).toFixed(2));};var _ab=$("aiApplyMulti");if(_ab)_ab.onclick=window.applyAiMulti;
 $("aiKill").onclick=function(){auto=false;$("aiAuto").textContent="AUTO-TRADE: OFF";$("aiAuto").className="aiBtn off";log("Emergency stop pressed");};
 function analyze(){
- p.style.display=(typeof tradeType==="undefined"||tradeType==="mt5")?"":"none";
+ p.style.display=(typeof tradeType==="undefined"||tradeType==="mt5"||tradeType==="multi")?"":"none";var _am=$("aiApplyMulti");if(_am)_am.style.display=(typeof tradeType!=="undefined"&&tradeType==="multi")?"":"none";var _anchor=(typeof tradeType!=="undefined"&&tradeType==="multi")?$("multiPanel"):$("mt5TopBar");if(_anchor&&_anchor.parentNode&&p.previousElementSibling!==_anchor)_anchor.parentNode.insertBefore(p,_anchor.nextSibling);
  if(typeof candles==="undefined"||candles.length<55||!lastPrice)return;
  var c=candles.map(function(x){return x.close;});
  var e9=ema(c.slice(-40),9),e21=ema(c.slice(-60),21),e50=ema(c,50),r=rsi(c,14);
@@ -85,11 +86,11 @@ function analyze(){
  var conf=Math.min(96,Math.round(Math.abs(score)));
  var dir=score>=30?1:score<=-30?-1:0;
  var col=dir>0?"#00D68F":dir<0?"#FF5C6C":"#FFC857";
- $("aiSignal").textContent=dir===0?"WAIT":(conf>=75?(dir>0?"STRONG BUY":"STRONG SELL"):(dir>0?"BUY":"SELL"));
+ var _isM=(typeof tradeType!=="undefined"&&tradeType==="multi");window._aiMulti={dir:dir,conf:conf,mult:conf>=85?200:conf>=70?100:50};$("aiSignal").textContent=dir===0?"WAIT":(_isM?(conf>=75?(dir>0?"STRONG UP":"STRONG DOWN"):(dir>0?"UP":"DOWN")):(conf>=75?(dir>0?"STRONG BUY":"STRONG SELL"):(dir>0?"BUY":"SELL")));
  $("aiSignal").style.color=col;
  $("aiPct").textContent=conf+"%";
  $("aiRing").style.background="conic-gradient("+col+" "+(conf*3.6)+"deg,#1B2745 0deg)";
- $("aiConf").innerHTML=(typeof symbol!=="undefined"?symbol:"")+" at "+fmt(lastPrice)+"<br>Signal score "+Math.round(score)+" / 100";
+ var _stk=parseFloat(($("multiStake")||{}).value)||5;$("aiConf").innerHTML=(typeof symbol!=="undefined"?symbol:"")+" at "+fmt(lastPrice)+"<br>Signal score "+Math.round(score)+" / 100"+(_isM?"<br>AI suggests x"+window._aiMulti.mult+" - TP $"+(_stk*2).toFixed(2)+" - SL $"+(_stk*0.5).toFixed(2):"");
  $("aiMark").style.left="calc("+((score+100)/2)+"% - 2px)";
  var fig=$(dir<0?"topSellPrice":"topBuyPrice");
  $("aiEntry").textContent=(fig&&fig.textContent.trim()&&fig.textContent.trim()!=="-")?fig.textContent.trim():fmt(lastPrice);
@@ -100,7 +101,7 @@ function analyze(){
  $("aiRegime").textContent=Math.abs(e9-e21)>atr*0.4?"TRENDING":"RANGING";
  $("aiReasons").innerHTML=rs.join("");
 
- var openPos=(typeof positions!=="undefined"?positions:[]).filter(function(x){return x.open&&!x.digits&&!x.multi;});
+ var openPos=(typeof positions!=="undefined"?positions:[]).filter(function(x){return x.open&&!x.digits&&((typeof tradeType!=="undefined"&&tradeType==="multi")?x.multi:!x.multi);});
  var tot=0,rows="";
  openPos.forEach(function(x){
    var sgn=x.dir==="BUY"?1:-1;
@@ -130,7 +131,7 @@ function analyze(){
  var opposite=openPos.some(function(x){return (x.dir==="BUY"?1:-1)!==dir;});
  var averagingDown=openN>0&&tot<0;
  if(auto&&dir&&conf>=Math.max(70,+$("aiConfSel").value)&&trending&&momOk&&rsiOk&&!opposite&&!averagingDown&&openN<+$("aiMax").value&&Date.now()-lastAuto>=+$("aiEvery").value){
-   if(typeof placeTrade==="function"){placeTrade(dir>0?"BUY":"SELL");lastAuto=Date.now();log((openN?"Added to position: ":"Opened ")+(dir>0?"BUY":"SELL")+" "+symbol+" at "+fmt(lastPrice)+" ("+conf+"% confidence, "+(openN+1)+" open)");}
+   if(typeof placeTrade==="function"){if(typeof tradeType!=="undefined"&&tradeType==="multi"&&window.applyAiMulti)window.applyAiMulti();placeTrade(dir>0?"BUY":"SELL");lastAuto=Date.now();log((openN?"Added to position: ":"Opened ")+(dir>0?"BUY":"SELL")+" "+symbol+" at "+fmt(lastPrice)+" ("+conf+"% confidence, "+(openN+1)+" open)");}
    else log("placeTrade function not found");
  }
 }
