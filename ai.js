@@ -62,7 +62,7 @@ function fmt(v){return typeof fmtFor==="function"?fmtFor(symbol,v):v.toFixed(5);
 function $(id){return document.getElementById(id);}
 function log(m){$("aiLog").innerHTML=new Date().toLocaleTimeString()+" - "+m+"<br>"+$("aiLog").innerHTML;}
 $("aiAuto").onclick=function(){auto=!auto;this.textContent="AUTO-TRADE: "+(auto?"ON":"OFF");this.className="aiBtn"+(auto?"":" off");log(auto?"Auto-trade enabled":"Auto-trade disabled");};
-window.applyAiMulti=function(){var a=window._aiMulti;if(!a)return;var stk=parseFloat(($("multiStake")||{}).value)||5;if(typeof setMultiplier==="function")setMultiplier(a.mult);if($("multiTp"))$("multiTp").value=(stk*0.4).toFixed(2);if($("multiSl"))$("multiSl").value=(stk*0.25).toFixed(2);if(typeof multiChanged==="function")multiChanged();log("Applied AI x"+a.mult+" TP $"+(stk*0.4).toFixed(2)+" SL $"+(stk*0.25).toFixed(2));};var _ab=$("aiApplyMulti");if(_ab)_ab.onclick=window.applyAiMulti;
+window.applyAiMulti=function(){var a=window._aiMulti;if(!a)return;var stk=parseFloat(($("multiStake")||{}).value)||5;if(typeof setMultiplier==="function")setMultiplier(a.mult);if($("multiTp"))$("multiTp").value=(a.tpD||stk*0.4).toFixed(2);if($("multiSl"))$("multiSl").value=(a.slD||stk*0.25).toFixed(2);if(typeof multiChanged==="function")multiChanged();log("Applied AI x"+a.mult+" TP $"+(stk*0.4).toFixed(2)+" SL $"+(stk*0.25).toFixed(2));};var _ab=$("aiApplyMulti");if(_ab)_ab.onclick=window.applyAiMulti;
 $("aiKill").onclick=function(){auto=false;$("aiAuto").textContent="AUTO-TRADE: OFF";$("aiAuto").className="aiBtn off";log("Emergency stop pressed");};
 function tfLabel(g){return g>=86400?(g/86400)+"d":g>=3600?(g/3600)+"h":g>=60?(g/60)+"m":g+"s";}
 function analyze(){
@@ -123,7 +123,7 @@ var key=(isMulti?"_aiSmoothM_":"_aiSmoothT_")+(typeof symbol!=="undefined"?symbo
 window[key]=(typeof window[key]==="number")?window[key]*(1-alpha)+score*alpha:score;
 score=window[key];
 var conf=Math.min(96,Math.round(Math.abs(score)));
-var enter=isMulti?45:30, exit=isMulti?25:12;
+var enter=isMulti?55:30, exit=isMulti?35:12;
 var dkey=(isMulti?"_aiDirM_":"_aiDirT_")+(typeof symbol!=="undefined"?symbol:"");
 var prevDir=window[dkey]||0;
 var dir=score>=enter?1:score<=-enter?-1:(prevDir!==0&&Math.abs(score)>=exit&&((score>0)===(prevDir>0))?prevDir:0);
@@ -137,7 +137,7 @@ window[dkey]=dir;
  $("aiSignal").style.color=col;
  $("aiPct").textContent=conf+"%";
  $("aiRing").style.background="conic-gradient("+col+" "+(conf*3.6)+"deg,#1B2745 0deg)";
- var _stk=parseFloat(($("multiStake")||{}).value)||5;$("aiConf").innerHTML=_isM?("x"+window._aiMulti.mult+" - TP $"+(_stk*0.4).toFixed(2)+" - SL $"+(_stk*0.25).toFixed(2)):(dir===0?"Wait for next candle":"Enter now - "+tfLabel(granularity)+" expiry");
+ var _stk=parseFloat(($("multiStake")||{}).value)||5;var _tpD=_stk*window._aiMulti.mult*3*atr/lastPrice,_slD=_stk*window._aiMulti.mult*2*atr/lastPrice;window._aiMulti.tpD=_tpD;window._aiMulti.slD=_slD;$("aiConf").innerHTML=_isM?("x"+window._aiMulti.mult+" - TP $"+_tpD.toFixed(2)+" - SL $"+_slD.toFixed(2)):(dir===0?"Wait for next candle":"Enter now - "+tfLabel(granularity)+" expiry");
  $("aiMark").style.left="calc("+((score+100)/2)+"% - 2px)";
  var fig=$(dir<0?"topSellPrice":"topBuyPrice");
  $("aiEntry").textContent=(fig&&fig.textContent.trim()&&fig.textContent.trim()!=="-")?fig.textContent.trim():fmt(lastPrice);
