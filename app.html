@@ -324,7 +324,7 @@ body{background:#070D1A!important}
 </nav>
 <div id="toast" class="toast hidden"></div>
 
-<script src="trading.js?v=20261230r"></script>
+<script src="trading.js?v=20261230s"></script>
 <script src="academy.js?v=99"></script>
 <script src="drawing.js?v=14"></script>
 <script>
@@ -387,9 +387,6 @@ function setMultiplier(v){
   if(typeof updateMultiLines==="function")updateMultiLines();
 }
 function multiChanged(){
-  document.getElementById("stake").value=document.getElementById("multiStake").value;
-  document.getElementById("tp").value=document.getElementById("multiTp").value;
-  document.getElementById("sl").value=document.getElementById("multiSl").value;
   updateRisk();renderMulti();
   if(typeof updateMultiLines==="function")updateMultiLines();
 }
@@ -398,16 +395,12 @@ function renderMulti(){
   document.querySelectorAll("#multiPills button").forEach(function(b){
     b.classList.toggle("active",b.dataset.mult===String(mult));
   });
-  document.getElementById("multiStake").value=document.getElementById("stake").value||5;
-  document.getElementById("multiTp").value=document.getElementById("tp").value||10;
-  document.getElementById("multiSl").value=document.getElementById("sl").value||5;
   document.getElementById("multiUpPrice").textContent=fmt(lastPrice);
   document.getElementById("multiDownPrice").textContent=fmt(lastPrice);
   document.getElementById("multiMsg").textContent=(mode==="real"?"🔴 REAL • ":"")+"Multiplier x"+mult+" • Stake $"+document.getElementById("multiStake").value+" • TP $"+document.getElementById("multiTp").value+" • SL $"+document.getElementById("multiSl").value;
 }
 function setDigitBarrier(d){digitBarrier=d;renderDigits();}
 function digitStakeChanged(){
-  document.getElementById("stake").value=document.getElementById("digitStake").value;
   updateRisk();renderDigits();
 }
 function stepDigitStake(dir){
@@ -435,14 +428,13 @@ function renderDigits(){
   document.getElementById("digitSym").textContent=getMarket().name;
   document.getElementById("digitPrice").textContent=fmt(lastPrice);
   document.getElementById("digitStatus").textContent=(mode==="real"?"🔴 REAL • ":"")+(liveNow()?"● LIVE • ":"● CONNECTING • ")+(typeof nairobiNow==="function"?nairobiNow()+" EAT":"");document.getElementById("digitStatus").style.color=liveNow()?"#00D68F":"#FFC107";
-  document.getElementById("digitStake").value=document.getElementById("stake").value||5;
   if(typeof digitPayout==="function"){
     document.getElementById("payOver").textContent="Payout "+digitPayout("OVER",digitBarrier).toFixed(2)+"x";
     document.getElementById("payUnder").textContent="Payout "+digitPayout("UNDER",digitBarrier).toFixed(2)+"x";
   }
   document.getElementById("digitMsg").textContent=pd
     ?("⏳ "+(pd.real?"REAL ":"")+pd.type+" "+pd.barrier+" • "+pd.ticksLeft+" ticks left")
-    :("Stake $"+(document.getElementById("stake").value||5)+" • Result after 5 ticks • Last digit: "+(ld===null?"—":ld));
+    :("Stake $"+(document.getElementById("digitStake").value||5)+" • Result after 5 ticks • Last digit: "+(ld===null?"—":ld));
 }
 window.addEventListener("resize",function(){if(tradeType==="digits")renderDigits();});
 function showMt5(name){window._switchingUntil=Date.now()+30000;try{localStorage.setItem('nokyeetrades_last_tab','mt5');localStorage.setItem('nokyeetrades_mt5_screen',name||'quotes');}catch(e){}

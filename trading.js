@@ -96,7 +96,7 @@ async function placeDigitTrade(type,barrier){if(!isLive||!navigator.onLine){aler
   if(type!=="OVER"&&type!=="UNDER")return;
   if(!supportsDigits()){showToast("Digits: Volatility / Step / Jump only",false);return;}
   if(pendingDigit){showToast("Wait for digit result…",false);return;}
-  var stake=parseFloat(el("stake")?el("stake").value:5)||5;
+  var stake=parseFloat(el("digitStake")?el("digitStake").value:5)||5;
   if(stake<1){showToast("Stake minimum $1",false);return;}
   if(stake>balance){showToast("Stake > balance",false);return;}
   if(mode==="real"){
@@ -259,10 +259,10 @@ function updateMultiLines(){
   if(p){entry=p.entry;dir=p.dir;stake=p.stake;mult=p.mult;tp=p.tp;sl=p.sl;}
   else{
     entry=lastPrice;dir="BUY";
-    stake=parseFloat(el("stake")?el("stake").value:5)||5;
+    stake=parseFloat(el("multiStake")?el("multiStake").value:5)||5;
     mult=parseInt(el("multiplier")?el("multiplier").value:100,10)||100;
-    tp=parseFloat(el("tp")?el("tp").value:10)||0;
-    sl=parseFloat(el("sl")?el("sl").value:5)||0;
+    tp=parseFloat(el("multiTp")?el("multiTp").value:10)||0;
+    sl=parseFloat(el("multiSl")?el("multiSl").value:5)||0;
   }
   function add(price,color,title){if(!price||!isFinite(price))return;multiLines.push(areaSeries.createPriceLine({price:price,color:color,lineWidth:1,lineStyle:2,axisLabelVisible:true,title:title}));}
   if(tp>0)add(priceForPnl(entry,dir,stake,mult,tp),"#00D68F","TP $"+tp);
@@ -587,10 +587,10 @@ async function placeTrade(dir){if(!isLive||!navigator.onLine){alert("No connecti
     if(el("tradeMsg"))el("tradeMsg").textContent="🔴 "+getMarket().name+" closed weekend. Try Boom 1000 or BTC/USD.";
     return;
   }
-  var stake=parseFloat(el("stake").value)||5;
+  var _isM=typeof tradeType!=="undefined"&&tradeType==="multi";var stake=parseFloat(el(_isM?"multiStake":"stake").value)||5;
   if(balance<=0){showToast("Balance $0 — Reset Demo / Deposit",false);return;}
   if(stake>balance){showToast("Stake > balance "+money(balance),false);return;}
-  var mult=parseInt(el("multiplier").value,10)||100,tp=parseFloat(el("tp").value)||0,sl=parseFloat(el("sl").value)||0;
+  var mult=parseInt(el("multiplier").value,10)||100,tp=parseFloat(el(_isM?"multiTp":"tp").value)||0,sl=parseFloat(el(_isM?"multiSl":"sl").value)||0;
   if(stake<1)stake=1;
   var isMulti=typeof tradeType!=="undefined"&&tradeType==="multi";
   if(mode==="real"){
