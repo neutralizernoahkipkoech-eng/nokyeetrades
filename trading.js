@@ -204,11 +204,9 @@ var chart=LightweightCharts.createChart(chartEl,{
 window.addEventListener("resize",function(){safe(function(){chart.applyOptions({width:chartEl.clientWidth,height:chartEl.clientHeight});try{if(typeof followChart==="function")followChart(true);}catch(e){}});});
 var candleSeries=chart.addCandlestickSeries({upColor:"#00D68F",downColor:"#FF5C6C",wickVisible:true,wickUpColor:"#00D68F",wickDownColor:"#FF5C6C",borderVisible:true,borderUpColor:"#00D68F",borderDownColor:"#FF5C6C",priceLineVisible:true,priceLineColor:"#00C2A8",priceLineWidth:1,priceLineStyle:2,lastValueVisible:true});
 function paintBody(c){if(!c)return c;var range=c.high-c.low,body=Math.abs(c.close-c.open),ratio=range>0?body/range:0;var col=ratio<0?"#8A94A6":(c.close>=c.open?"#00D68F":"#FF5C6C");c.color=col;c.borderColor=col;c.wickColor=ratio<0?"rgba(138,148,166,.35)":(c.close>=c.open?"rgba(0,214,143,.35)":"rgba(255,92,108,.35)");c.bodySize=body;c.bodyRatio=ratio;return c;}
-function paintAllBodies(){for(var i=0;i<candles.length;i++){if(i>0){candles[i].open=candles[i-1].close;candles[i].high=Math.max(candles[i].high,candles[i].open,candles[i].close);candles[i].low=Math.min(candles[i].low,candles[i].open,candles[i].close);}paintBody(candles[i]);}}
+function renderRenko(){if(!candles.length||typeof candleSeries==="undefined"||!candleSeries)return;var key=symbol+"_"+granularity+"_"+candles.length+"_"+candles[0].time;if(window._chartKey!==key){window._chartKey=key;try{candleSeries.setData(candles);}catch(e){console.log(e);}}else{try{candleSeries.update(candles[candles.length-1]);}catch(e){window._chartKey=null;}}}
+function paintAllBodies(){for(var i=0;i<candles.length;i++)paintBody(candles[i]);}
 function haBar(c,prev){var hc=(c.open+c.high+c.low+c.close)/4,ho=prev?(prev.open+prev.close)/2:(c.open+c.close)/2;return{time:c.time,open:ho,high:Math.max(c.high,ho,hc),low:Math.min(c.low,ho,hc),close:hc};}
-function renderRenko(){var out=[],prev=null;for(var i=0;i<candles.length;i++){var b=haBar(candles[i],prev);out.push(b);prev=b;}window._haPrev=out.length>1?out[out.length-2]:null;try{candleSeries.setData(out);}catch(e){}}
-function renderRenko(){if(!candles.length)return;var c=candles[candles.length-1],prev=window._haPrev,ho=prev?(prev.open+prev.close)/2:c.open,cl=lastPrice||c.close;var b={time:c.time,open:ho,high:Math.max(c.high,ho,cl),low:Math.min(c.low,ho,cl),close:cl};try{candleSeries.update(b);}catch(e){}}
-function renderRenko(){if(!candles.length)return;var n=Math.min(50,candles.length),avg=0;for(var i=candles.length-n;i<candles.length;i++)avg+=candles[i].high-candles[i].low;avg/=n;var brick=Math.max(avg*0.6,lastPrice*0.00015);var out=[],base=candles[0].close,dir=0;for(var j=1;j<candles.length;j++){var price=candles[j].close;while(price>=base+brick){out.push({open:base,close:base+brick,high:base+brick,low:base});base+=brick;dir=1;}while(price<=base-brick){out.push({open:base,close:base-brick,high:base,low:base-brick});base-=brick;dir=-1;}}if(lastPrice&&Math.abs(lastPrice-base)>brick*0.05)out.push({open:base,close:lastPrice,high:Math.max(base,lastPrice),low:Math.min(base,lastPrice)});var t0=candles[candles.length-1].time-out.length*granularity;for(var k=0;k<out.length;k++)out[k].time=t0+k*granularity;window._renkoBrick=brick;try{candleSeries.setData(out);}catch(e){}}
 var areaSeries=chart.addAreaSeries({lineColor:"#2F7CFF",topColor:"rgba(47,124,255,.45)",bottomColor:"rgba(47,124,255,.02)",lineWidth:2,priceLineVisible:true,priceLineColor:"#00C2A8",priceLineWidth:1,priceLineStyle:2,lastValueVisible:true,visible:false});
 var chartMode="line",tickPoints=[],multiLines=[];
 function syncLineSeries(){safe(function(){areaSeries.setData(tickPoints);});}
@@ -447,26 +445,7 @@ function onCandleClose(closed){
   updateStats();updateBalanceDisplay();renderPositions();saveState();
   if(typeof renderMt5Trade==="function"&&typeof mt5Screen!=="undefined"&&mt5Screen==="trade")renderMt5Trade();
 }
-function tickFallback(){if(isLive)return;
-  if(isLive)return;
-  var m=getMarket();
-  if(isMarketOpen()){
-    var vol=(symbol.indexOf("frx")===0)?m.price*0.00004:m.price*0.00018;
-    m.price+=(Math.random()-0.5)*vol*2;updateChg(m);lastPrice=m.price;recordDigit(lastPrice);pushTickPoint(lastPrice);
-  }
-  for(var i=0;i<MARKETS.length;i++){if(MARKETS[i].id!==symbol&&isMarketOpen(MARKETS[i].id)){var v=(MARKETS[i].id.indexOf("frx")===0)?MARKETS[i].price*0.00003:MARKETS[i].price*0.00012;MARKETS[i].price+=(Math.random()-0.5)*v*2;updateChg(MARKETS[i]);}}
-  if(!isMarketOpen()){updatePriceLine();return;}
-  var t=candleStart(Math.floor(Date.now()/1000)),last=candles[candles.length-1];
-  if(!last){buildHistory();return;}
-  if(last.time<t){
-    onCandleClose(last);
-    var pc3=last.close;last={time:t,open:pc3,high:Math.max(pc3,lastPrice),low:Math.min(pc3,lastPrice),close:lastPrice};
-    candles.push(last);
-  }else{last.high=Math.max(last.high,lastPrice);last.low=Math.min(last.low,lastPrice);last.close=lastPrice;}
-  if(chartMode!=="line")renderRenko();
-  if(Date.now()-lastRender>800){lastRender=Date.now();renderMarkets();updateDayHL();}
-  updatePriceLine();runAI();updatePositionsLive();
-}
+function tickFallback(){if(isLive)return;updatePriceLine();if(!ws||ws.readyState>1)connectWS();}
 function updatePriceLine(){
   if(el("liveDot"))el("liveDot").textContent=!isMarketOpen()?"🔴 CLOSED • Mon 01:00 EAT":is24_7()?"🟢 24/7 • "+nairobiNow()+" EAT":isLive?"🟢 LIVE • "+nairobiNow()+" EAT":"🟡 CONNECTING";
   if(el("priceLine"))el("priceLine").textContent=disp(symbol)+"  "+fmt(lastPrice);
@@ -490,12 +469,12 @@ function connectWS(){if(ws&&(ws.readyState===0||ws.readyState===1))return;
     var d=null;try{d=JSON.parse(e.data);}catch(err){return;}
     if(d.error){console.log("Deriv",d.error.message);return;}
     if(d.msg_type==="candles"&&d.candles){if(d.echo_req&&(d.echo_req.ticks_history!==symbol||d.echo_req.granularity!==granularity))return;isLive=true;clearInterval(simTimer);handleCandles(d.candles);}
-    if(d.msg_type==="ohlc"&&d.ohlc){
+    if(d.msg_type==="ohlc"&&d.ohlc){window._lastTickAt=Date.now();
       if(d.ohlc.symbol&&d.ohlc.symbol!==symbol)return;
       if(!isMarketOpen(symbol))return;
       isLive=true;updateCandle(d.ohlc);
     }
-    if(d.msg_type==="tick"&&d.tick){
+    if(d.msg_type==="tick"&&d.tick){window._lastTickAt=Date.now();
       if(!isMarketOpen(d.tick.symbol))return;
       isLive=true;clearInterval(simTimer);
       for(var i=0;i<MARKETS.length;i++)if(MARKETS[i].id===d.tick.symbol){MARKETS[i].price=parseFloat(d.tick.quote);updateChg(MARKETS[i]);}
@@ -549,6 +528,7 @@ function updateCandle(o){
   lastPrice=bar.close;getMarket().price=lastPrice;updateChg(getMarket());
   if(chartMode!=="line")renderRenko();followChart(follow);pushTickPoint(lastPrice,o.epoch);runAI();updatePositionsLive();updatePriceLine();
 }
+window._tickWatchdog=setInterval(function(){if(isLive&&window._lastTickAt&&Date.now()-window._lastTickAt>15000){isLive=false;window._lastTickAt=0;try{ws.close();}catch(e){}startFallback();updatePriceLine();}},3000);
 function startFallback(){clearInterval(simTimer);simTimer=setInterval(tickFallback,1000);}
 function calcRSI(data,period){if(data.length<period+1)return 50;var g=0,l=0;for(var i=data.length-period;i<data.length;i++){var d=data[i]-data[i-1];if(d>0)g+=d;else l-=d;}return 100-(100/(1+(g/(l||1))));}
 function calcEMA(data,n){if(data.length<n)return data[data.length-1]||0;var k=2/(n+1),ema=data[data.length-n];for(var i=data.length-n+1;i<data.length;i++)ema=data[i]*k+ema*(1-k);return ema;}
