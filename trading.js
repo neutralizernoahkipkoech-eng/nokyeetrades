@@ -92,7 +92,7 @@ function digitPayout(type,barrier){
   if(type==="UNDER")return barrier<=1?4.5:barrier<=4?1.95:1.25;
   return 1.95;
 }
-async function placeDigitTrade(type,barrier){
+async function placeDigitTrade(type,barrier){if(!isLive||!navigator.onLine){alert("No connection. Trading paused until live feed returns.");return;}
   if(type!=="OVER"&&type!=="UNDER")return;
   if(!supportsDigits()){showToast("Digits: Volatility / Step / Jump only",false);return;}
   if(pendingDigit){showToast("Wait for digit result…",false);return;}
@@ -580,7 +580,7 @@ function checkMultiTpSl(){
   if(changed)updateMultiLines();
 }
 function updatePositionsLive(){checkMultiTpSl();renderPositions();updateBalanceDisplay();var _n=Date.now();if(typeof renderMt5Trade==="function"&&document.getElementById("mt5Positions")&&_n-(window._mt5T||0)>500){window._mt5T=_n;try{renderMt5Trade();}catch(e){}}if(typeof renderMulti==="function"&&typeof tradeType!=="undefined"&&tradeType==="multi")renderMulti();}
-async function placeTrade(dir){
+async function placeTrade(dir){if(!isLive||!navigator.onLine){alert("No connection. Trading paused until live feed returns.");return;}
   if(/^R_/.test(symbol)){showToast("🔢 Volatility is Digits only — use OVER/UNDER",false);return;}
   if(!isMarketOpen()){
     showToast("🔴 Market Closed — Opens Mon 01:00 EAT",false);
