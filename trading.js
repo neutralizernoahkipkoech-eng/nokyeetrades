@@ -217,7 +217,7 @@ function fitChart(){
     if(chartMode==="line"){
       if(tickPoints.length<30)seedTickPoints();
       var last=tickPoints[tickPoints.length-1].time;
-      chart.timeScale().setVisibleRange({from:last-Math.min(3600,Math.max(300,granularity*20)),to:last+8});
+      chart.timeScale().setVisibleRange({from:last-Math.max(300,granularity*20),to:last+8});
     }else if(candles.length){
       var nb=chartEl.clientWidth<600?28:40;window._visBars=nb+2;chart.timeScale().setVisibleLogicalRange({from:Math.max(0,candles.length-nb),to:candles.length+2});
     }
@@ -231,7 +231,7 @@ function pushTickPoint(price,epoch){
   while(tickPoints.length>3000)tickPoints.shift();
   if(chartMode==="line")safe(function(){
     areaSeries.update(tickPoints[tickPoints.length-1]);
-    var win=Math.min(3600,Math.max(300,granularity*20));
+    var win=Math.max(300,granularity*20);
     chart.timeScale().setVisibleRange({from:t-win,to:t+8});
   });
 }
