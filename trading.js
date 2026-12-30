@@ -210,7 +210,7 @@ function haBar(c,prev){var hc=(c.open+c.high+c.low+c.close)/4,ho=prev?(prev.open
 var areaSeries=chart.addAreaSeries({lineColor:"#2F7CFF",topColor:"rgba(47,124,255,.45)",bottomColor:"rgba(47,124,255,.02)",lineWidth:2,priceLineVisible:true,priceLineColor:"#00C2A8",priceLineWidth:1,priceLineStyle:2,lastValueVisible:true,visible:false});
 var chartMode="line",tickPoints=[],multiLines=[];
 function syncLineSeries(){safe(function(){areaSeries.setData(tickPoints);});}
-function seedTickPoints(){tickPoints=[];var step=Math.max(1,Math.floor(granularity/4));for(var i=0;i<candles.length;i++){var c=candles[i],up=c.close>=c.open;tickPoints.push({time:c.time,value:c.open});tickPoints.push({time:c.time+step,value:up?c.low:c.high});tickPoints.push({time:c.time+step*2,value:up?c.high:c.low});tickPoints.push({time:c.time+step*3,value:c.close});}if(!tickPoints.length&&lastPrice)tickPoints.push({time:Math.floor(Date.now()/1000),value:lastPrice});syncLineSeries();}
+function seedTickPoints(){var key=symbol+"_"+granularity+"_"+candles.length+"_"+(candles.length?candles[candles.length-1].time:0);if(window._lineSeedKey===key&&tickPoints.length>10)return;window._lineSeedKey=key;tickPoints=[];for(var i=0;i<candles.length-1;i++)tickPoints.push({time:candles[i].time,value:candles[i].close});if(lastPrice){var lt=(window._tickSymbol===symbol&&window._lastTickEpoch)?window._lastTickEpoch:Math.floor(Date.now()/1000);if(!tickPoints.length||lt>tickPoints[tickPoints.length-1].time)tickPoints.push({time:lt,value:lastPrice});}syncLineSeries();}
 function fitChart(){
   safe(function(){
     chart.applyOptions({width:chartEl.clientWidth,height:chartEl.clientHeight});
