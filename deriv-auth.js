@@ -113,6 +113,7 @@ function derivBalance(a){return a?Number(a.balance||0):0;}
 function derivCurrency(a){return a?(a.currency||"USD"):"USD";}
 function applyDerivBalance(){
   var a=window.derivSelectedAccount;if(!a)return;
+  if(typeof syncRealPositions==="function")syncRealPositions();
   var bal=derivBalance(a),cur=derivCurrency(a),id=derivAccountId(a);
   if(typeof setDerivBalance==="function")setDerivBalance(bal);
   try{realBalance=bal;}catch(e){}
