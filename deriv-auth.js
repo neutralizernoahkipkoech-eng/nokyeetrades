@@ -180,21 +180,12 @@ async function connectDerivTradeWs(){
   if(window.derivWs&&window.derivWs.readyState===1&&window.derivWsReady)return true;
   if(!(await ensureDerivToken()))throw new Error("Login with Deriv first");
   if(!window.derivSelectedAccount)await loadDerivAccounts(true);
-  var appId=(typeof APP_ID!=="undefined")?APP_ID:"1089";
+  var otpRes=await fetch(DERIV_API+"/trading/v1/options/accounts/"+derivAccountId(window.derivSelectedAccount)+"/otp",{method:"POST",headers:{"Authorization":"Bearer "+getDerivToken()}});var otpData=await otpRes.json().catch(function(){return null;});var wsUrl=otpData&&otpData.data&&otpData.data.url;if(!wsUrl)throw new Error((otpData&&otpData.error&&(otpData.error.message||otpData.error.code))||"Deriv OTP failed");
   return new Promise(function(resolve,reject){
-    var ws=new WebSocket("wss://ws.derivws.com/websockets/v3?app_id="+appId);
+    var ws=new WebSocket(wsUrl);
     window.derivWs=ws;window.derivWsReady=false;
     var settled=false;
-    ws.onopen=async function(){
-      try{
-        var auth=await derivWsSend({authorize:getDerivToken()});
-        console.log("DERIV AUTHORIZE:",auth);
-        window.derivWsReady=true;
-        settled=true;resolve(true);
-      }catch(e){
-        if(!settled){settled=true;reject(e);}
-      }
-    };
+    ws.onopen=function(){window.derivWsReady=true;settled=true;resolve(true);};
     ws.onmessage=function(event){
       var data=null;try{data=JSON.parse(event.data);}catch(e){return;}
       console.log("DERIV WS:",data);
