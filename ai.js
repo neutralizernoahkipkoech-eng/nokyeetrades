@@ -165,7 +165,7 @@ window[dkey]=dir;
  var tot=0,rows="";
  openPos.forEach(function(x){
    var sgn=x.dir==="BUY"?1:-1;
-   var pnl=(typeof x.livePnl==="number"&&x.real)?x.livePnl:sgn*(lastPrice-x.entry)/x.entry*x.stake*(x.mult||100)*10;
+   var pnl=(typeof x.livePnl==="number"&&x.real)?x.livePnl:sgn*(lastPrice-x.entry)/x.entry*x.stake*(x.mult||100);
    tot+=pnl;
    if(!x.aiTP){x.aiTP=x.entry+sgn*atr*2.5;x.aiSL=x.entry-sgn*atr*1.5;}
    rows+='<div style="display:flex;justify-content:space-between;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:8px 10px;margin-top:6px;font-size:12px"><span><b style="color:'+(sgn>0?"#00D68F":"#FF5C6C")+'">'+x.dir+'</b> '+x.symbol+' $'+x.stake+'<br><small style="color:#7E93B0">'+fmt(x.entry)+' to '+fmt(lastPrice)+'</small></span><b style="color:'+(pnl>=0?"#00D68F":"#FF5C6C")+'">'+(pnl>=0?"+":"")+'$'+pnl.toFixed(2)+'</b></div>';
@@ -203,7 +203,7 @@ setInterval(function(){
   if(!x.open||x.digits)return;
   n++;
   if(typeof x.livePnl==="number"&&x.real)tot+=x.livePnl;
-  else if(x.symbol===symbol&&lastPrice)tot+=(x.dir==="BUY"?1:-1)*(lastPrice-x.entry)/x.entry*x.stake*(x.mult||100)*10;
+  else if(x.symbol===symbol&&lastPrice)tot+=(x.dir==="BUY"?1:-1)*(lastPrice-x.entry)/x.entry*x.stake*(x.mult||100);
  });
  var balEl=document.getElementById("balance");
  if(balEl){var eq=balance+tot;balEl.textContent=(typeof money==="function"?money(eq):"$"+eq.toFixed(2));balEl.style.color=n?(tot>=0?"#00D68F":"#FF5C6C"):"";}

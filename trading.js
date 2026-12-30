@@ -249,7 +249,7 @@ function setChartMode(m){
 }
 setTimeout(function(){setChartMode("line");},100);
 function clearMultiLines(){multiLines.forEach(function(l){safe(function(){areaSeries.removePriceLine(l);});});multiLines=[];}
-function priceForPnl(entry,dir,stake,mult,pnl){var move=pnl*entry/(stake*mult*10);return dir==="BUY"?entry+move:entry-move;}
+function priceForPnl(entry,dir,stake,mult,pnl){var move=pnl*entry/(stake*mult);return dir==="BUY"?entry+move:entry-move;}
 function updateMultiLines(){
   clearMultiLines();
   if(chartMode!=="line"||(typeof tradeType!=="undefined"&&tradeType!=="multi"))return;
@@ -556,7 +556,7 @@ function calcPnl(p){
   if(p.real)return Number(p.livePnl||0);
   var cur=(p.symbol===symbol)?lastPrice:getPriceFor(p.symbol);
   var move=(p.dir==="BUY")?(cur-p.entry):(p.entry-cur);
-  return (move/p.entry)*p.stake*p.mult*10;
+  return Math.max(-p.stake,(move/p.entry)*p.stake*p.mult);
 }
 function updateBalanceDisplay(){
   var fl=0;
