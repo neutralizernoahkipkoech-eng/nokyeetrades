@@ -64,6 +64,7 @@ function log(m){$("aiLog").innerHTML=new Date().toLocaleTimeString()+" - "+m+"<b
 $("aiAuto").onclick=function(){auto=!auto;this.textContent="AUTO-TRADE: "+(auto?"ON":"OFF");this.className="aiBtn"+(auto?"":" off");log(auto?"Auto-trade enabled":"Auto-trade disabled");};
 window.applyAiMulti=function(){var a=window._aiMulti;if(!a)return;var stk=parseFloat(($("multiStake")||{}).value)||5;if(typeof setMultiplier==="function")setMultiplier(a.mult);if($("multiTp"))$("multiTp").value=(stk*0.4).toFixed(2);if($("multiSl"))$("multiSl").value=(stk*0.25).toFixed(2);if(typeof multiChanged==="function")multiChanged();log("Applied AI x"+a.mult+" TP $"+(stk*0.4).toFixed(2)+" SL $"+(stk*0.25).toFixed(2));};var _ab=$("aiApplyMulti");if(_ab)_ab.onclick=window.applyAiMulti;
 $("aiKill").onclick=function(){auto=false;$("aiAuto").textContent="AUTO-TRADE: OFF";$("aiAuto").className="aiBtn off";log("Emergency stop pressed");};
+function tfLabel(g){return g>=86400?(g/86400)+"d":g>=3600?(g/3600)+"h":g>=60?(g/60)+"m":g+"s";}
 function analyze(){
  p.style.display=(typeof tradeType==="undefined"||tradeType==="mt5"||tradeType==="multi")?"":"none";var _am=$("aiApplyMulti");if(_am)_am.style.display=(typeof tradeType!=="undefined"&&tradeType==="multi")?"":"none";var _anchor=(typeof tradeType!=="undefined"&&tradeType==="multi")?$("multiPanel"):$("mt5TopBar");if(_anchor&&_anchor.parentNode&&p.previousElementSibling!==_anchor)_anchor.parentNode.insertBefore(p,_anchor.nextSibling);
  if(typeof candles==="undefined"||candles.length<55||!lastPrice)return;
@@ -120,7 +121,7 @@ var enter=isMulti?45:30, exit=isMulti?25:12;
 var dkey=(isMulti?"_aiDirM_":"_aiDirT_")+(typeof symbol!=="undefined"?symbol:"");
 var prevDir=window[dkey]||0;
 var dir=score>=enter?1:score<=-enter?-1:(prevDir!==0&&Math.abs(score)>=exit&&((score>0)===(prevDir>0))?prevDir:0);
-if(!isMulti&&typeof granularity!=="undefined"&&granularity>=60){
+if(!isMulti&&typeof granularity!=="undefined"&&granularity>0){
   var into=Math.floor(Date.now()/1000)%granularity;
   if(into>granularity*0.75){dir=0;rs.push('<div class="aiR"><i style="background:#FFC857"></i>Late in candle, wait for next candle entry</div>');}
 }
@@ -134,7 +135,7 @@ window[dkey]=dir;
  $("aiMark").style.left="calc("+((score+100)/2)+"% - 2px)";
  var fig=$(dir<0?"topSellPrice":"topBuyPrice");
  $("aiEntry").textContent=(fig&&fig.textContent.trim()&&fig.textContent.trim()!=="-")?fig.textContent.trim():fmt(lastPrice);
- $("aiSL").textContent=_isM?(dir?fmt(lastPrice-dir*atr*2):"-"):(granularity>=3600?(granularity/3600)+"h":(granularity/60)+"m");
+ $("aiSL").textContent=_isM?(dir?fmt(lastPrice-dir*atr*2):"-"):tfLabel(granularity);
  $("aiTP").textContent=_isM?(dir?fmt(lastPrice+dir*atr*3):"-"):Math.max(0,granularity-(Math.floor(Date.now()/1000)%granularity))+"s";
  $("aiRSI").textContent=r.toFixed(0);
  $("aiTrend").textContent=_isM?(Math.abs(e21-e50)<atr*0.15?"SIDEWAYS":(e21>e50?"BULLISH":"BEARISH")):(Math.abs(e9-e21)<atr*0.15?"SIDEWAYS":(e9>e21?"BULLISH":"BEARISH"));
