@@ -302,7 +302,7 @@ function dec(s){
 }
 function fmt(p){return Number(p).toFixed(dec(symbol));}
 function fmtFor(s,p){return Number(p).toFixed(dec(s));}
-function getPriceFor(s){for(var i=0;i<MARKETS.length;i++)if(MARKETS[i].id===s)return MARKETS[i].price;return lastPrice;}
+function getPriceFor(s){if(s===symbol&&lastPrice)return lastPrice;for(var i=0;i<MARKETS.length;i++)if(MARKETS[i].id===s)return MARKETS[i].price;return lastPrice;}
 function updateChg(m){m.chg=((m.price-m.dayOpen)/m.dayOpen)*100;}
 function renderMarkets(){
   var box=el("markets");if(!box)return;
