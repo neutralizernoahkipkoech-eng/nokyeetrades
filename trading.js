@@ -579,7 +579,7 @@ function checkMultiTpSl(){
   });
   if(changed)updateMultiLines();
 }
-function updatePositionsLive(){checkMultiTpSl();renderPositions();updateBalanceDisplay();if(typeof renderMulti==="function"&&typeof tradeType!=="undefined"&&tradeType==="multi")renderMulti();}
+function updatePositionsLive(){checkMultiTpSl();renderPositions();updateBalanceDisplay();var _n=Date.now();if(typeof renderMt5Trade==="function"&&document.getElementById("mt5Positions")&&_n-(window._mt5T||0)>500){window._mt5T=_n;try{renderMt5Trade();}catch(e){}}if(typeof renderMulti==="function"&&typeof tradeType!=="undefined"&&tradeType==="multi")renderMulti();}
 async function placeTrade(dir){
   if(/^R_/.test(symbol)){showToast("🔢 Volatility is Digits only — use OVER/UNDER",false);return;}
   if(!isMarketOpen()){
