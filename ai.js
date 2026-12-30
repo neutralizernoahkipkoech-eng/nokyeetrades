@@ -131,7 +131,7 @@ window[dkey]=dir;
  $("aiSignal").style.color=col;
  $("aiPct").textContent=conf+"%";
  $("aiRing").style.background="conic-gradient("+col+" "+(conf*3.6)+"deg,#1B2745 0deg)";
- var _stk=parseFloat(($("multiStake")||{}).value)||5;$("aiConf").innerHTML=(typeof symbol!=="undefined"?symbol:"")+" at "+fmt(lastPrice)+"<br>Signal score "+Math.round(score)+" / 100"+(_isM?"<br>AI suggests x"+window._aiMulti.mult+" - TP $"+(_stk*2).toFixed(2)+" - SL $"+(_stk*0.5).toFixed(2):"");
+ var _stk=parseFloat(($("multiStake")||{}).value)||5;$("aiConf").innerHTML=_isM?("x"+window._aiMulti.mult+" - TP $"+(_stk*0.4).toFixed(2)+" - SL $"+(_stk*0.25).toFixed(2)):(dir===0?"Wait for next candle":"Enter now - "+tfLabel(granularity)+" expiry");
  $("aiMark").style.left="calc("+((score+100)/2)+"% - 2px)";
  var fig=$(dir<0?"topSellPrice":"topBuyPrice");
  $("aiEntry").textContent=(fig&&fig.textContent.trim()&&fig.textContent.trim()!=="-")?fig.textContent.trim():fmt(lastPrice);
