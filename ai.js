@@ -87,6 +87,19 @@ if(isMulti){
   var trendSign=e21>e50?1:-1;
   if(atrPct>=0.03&&atrPct<=0.35)add(10*trendSign,"Volatility good for multiplier, ATR "+atrPct.toFixed(3)+"%");
   else add(-10*trendSign,atrPct<0.03?"Too quiet, multiplier will crawl":"Too wild, stop-out risk, ATR "+atrPct.toFixed(3)+"%");
+
+  var e50old=(typeof calcEMA==="function"&&c.length>60)?calcEMA(c.slice(0,-10),50):e50;
+  var slope=e50-e50old;
+  add(slope>0?15:-15,"EMA50 slope");
+  var hh=Math.max.apply(null,c.slice(-10)),ph=Math.max.apply(null,c.slice(-20,-10));
+  var ll=Math.min.apply(null,c.slice(-10)),pl=Math.min.apply(null,c.slice(-20,-10));
+  if(hh>ph&&ll>pl)add(15,"Higher highs, higher lows");
+  else if(hh<ph&&ll<pl)add(-15,"Lower highs, lower lows");
+  else add(0,"No clear structure");
+  var strength=Math.abs(e21-e50)/(atr||1);
+  if(strength<0.3)add(-15*trendSign,"Weak trend, chop risk");
+  else if(strength>1)add(10*trendSign,"Strong trend separation");
+  score=score*100/145;
   window._aiMultSuggest=atrPct<0.05?200:atrPct<0.12?100:atrPct<0.25?50:20;
 }else{
   var mom5=(c[c.length-1]-c[c.length-6])/c[c.length-6]*100;
@@ -99,12 +112,12 @@ if(isMulti){
   else add(r>=50?10:-10,"RSI at "+r.toFixed(0));
 }
 var alpha=isMulti?0.10:0.25;
-var key=isMulti?"_aiSmoothM":"_aiSmoothT";
+var key=(isMulti?"_aiSmoothM_":"_aiSmoothT_")+(typeof symbol!=="undefined"?symbol:"");
 window[key]=(typeof window[key]==="number")?window[key]*(1-alpha)+score*alpha:score;
 score=window[key];
 var conf=Math.min(96,Math.round(Math.abs(score)));
 var enter=isMulti?45:30, exit=isMulti?25:12;
-var dkey=isMulti?"_aiDirM":"_aiDirT";
+var dkey=(isMulti?"_aiDirM_":"_aiDirT_")+(typeof symbol!=="undefined"?symbol:"");
 var prevDir=window[dkey]||0;
 var dir=score>=enter?1:score<=-enter?-1:(prevDir!==0&&Math.abs(score)>=exit&&((score>0)===(prevDir>0))?prevDir:0);
 if(!isMulti&&typeof granularity!=="undefined"&&granularity>=60){
@@ -124,9 +137,9 @@ window[dkey]=dir;
  $("aiSL").textContent=dir?fmt(lastPrice-dir*atr*(_isM?2:1)):"-";
  $("aiTP").textContent=dir?fmt(lastPrice+dir*atr*(_isM?3:1.5)):"-";
  $("aiRSI").textContent=r.toFixed(0);
- $("aiTrend").textContent=Math.abs(e9-e21)<atr*0.15?"SIDEWAYS":(e9>e21?"BULLISH":"BEARISH");
- $("aiRegime").textContent=Math.abs(e9-e21)>atr*0.4?"TRENDING":"RANGING";
- $("aiReasons").innerHTML=rs.join("");
+ $("aiTrend").textContent=_isM?(Math.abs(e21-e50)<atr*0.15?"SIDEWAYS":(e21>e50?"BULLISH":"BEARISH")):(Math.abs(e9-e21)<atr*0.15?"SIDEWAYS":(e9>e21?"BULLISH":"BEARISH"));
+ $("aiRegime").textContent=(_isM?Math.abs(e21-e50):Math.abs(e9-e21))>atr*0.4?"TRENDING":"RANGING";
+ $("aiReasons").innerHTML="";$("aiReasons").style.display="none";
 
  var openPos=(typeof positions!=="undefined"?positions:[]).filter(function(x){return x.open&&!x.digits&&((typeof tradeType!=="undefined"&&tradeType==="multi")?x.multi:!x.multi);});
  var tot=0,rows="";
