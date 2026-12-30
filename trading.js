@@ -92,6 +92,7 @@ function digitPayout(type,barrier){
   if(type==="UNDER")return barrier<=1?4.5:barrier<=4?1.95:1.25;
   return 1.95;
 }
+function showConfirm(msg){return new Promise(function(res){var o=document.createElement("div");o.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px";o.innerHTML='<div style="background:#121A2E;border:1px solid #22304F;border-radius:18px;padding:22px;max-width:340px;width:100%;color:#fff"><div style="font-weight:900;font-size:17px;margin-bottom:12px">Confirm Trade</div><div style="white-space:pre-line;color:#C7D2E8;line-height:1.6;margin-bottom:20px"></div><div style="display:flex;gap:10px"><button id="cfNo" style="flex:1;padding:14px;border-radius:12px;border:1px solid #22304F;background:#16203A;color:#fff;font-weight:800">Cancel</button><button id="cfYes" style="flex:1;padding:14px;border-radius:12px;border:0;background:#00D68F;color:#04120B;font-weight:900">Confirm</button></div></div>';o.querySelector("div div:nth-child(2)").textContent=msg;document.body.appendChild(o);o.querySelector("#cfNo").onclick=function(){o.remove();res(false);};o.querySelector("#cfYes").onclick=function(){o.remove();res(true);};o.onclick=function(e){if(e.target===o){o.remove();res(false);};};});}
 async function placeDigitTrade(type,barrier){if(!isLive||!navigator.onLine){alert("No connection. Trading paused until live feed returns.");return;}
   if(type!=="OVER"&&type!=="UNDER")return;
   if(!supportsDigits()){showToast("Digits: Volatility / Step / Jump only",false);return;}
@@ -100,7 +101,7 @@ async function placeDigitTrade(type,barrier){if(!isLive||!navigator.onLine){aler
   if(stake<1){showToast("Stake minimum $1",false);return;}
   if(stake>balance){showToast("Stake > balance",false);return;}
   if(mode==="real"){
-    if(!confirm("🔴 REAL Digits "+type+" "+barrier+"\n"+getMarket().name+" • Stake $"+stake+"\nContinue?"))return;
+    if(!(await showConfirm("🔴 REAL Digits "+type+" "+barrier+"\n"+getMarket().name+" • Stake $"+stake+"\nContinue?")))return;
     pendingDigit={type:type,barrier:barrier,stake:stake,ticksLeft:5,symbol:symbol,real:true};
     showToast("🔴 Sending Real Digits to Deriv…",true);
     if(typeof renderDigits==="function")renderDigits();
@@ -595,7 +596,7 @@ async function placeTrade(dir){if(!isLive||!navigator.onLine){alert("No connecti
   var isMulti=typeof tradeType!=="undefined"&&tradeType==="multi";
   if(mode==="real"){
     var label=isMulti?(dir==="BUY"?"UP":"DOWN"):(dir==="BUY"?"RISE":"FALL");
-    if(!confirm("🔴 REAL "+label+"\n"+getMarket().name+" • Stake $"+stake+(isMulti?" • x"+mult+" • TP $"+tp+" • SL $"+sl:" • Duration "+Math.max(1,Math.round(granularity/60))+" min")+"\nBalance "+money(balance)+"\nContinue?"))return;
+    if(!(await showConfirm("🔴 REAL "+label+"\n"+getMarket().name+" • Stake $"+stake+(isMulti?" • x"+mult+" • TP $"+tp+" • SL $"+sl:" • Duration "+Math.max(1,Math.round(granularity/60))+" min")+"\nBalance "+money(balance)+"\nContinue?")))return;
     showToast("🔴 Sending Real trade to Deriv…",true);
     try{
       var spec=isMulti
@@ -620,13 +621,13 @@ async function placeTrade(dir){if(!isLive||!navigator.onLine){alert("No connecti
   showToast("✅ "+(isMulti?(dir==="BUY"?"UP":"DOWN"):dir)+" "+disp(symbol)+" x"+mult+" — $"+stake,true);
   renderPositions();updateBalanceDisplay();saveState();updateMultiLines();
 }
-async function closePosition(id){
+async async function closePosition(id){
   var p=null;
   for(var i=0;i<positions.length;i++)if(positions[i].id===id&&positions[i].open)p=positions[i];
   if(!p)return;
   if(p.real){
     if(!p.multi){showToast("Real Rise/Fall/Digits closes at expiry",false);return;}
-    if(!confirm("Close Real Multiplier contract "+p.contractId+"?\nLive P&L "+money(calcPnl(p))))return;
+    if(!(await showConfirm("Close Real Multiplier contract "+p.contractId+"?\nLive P&L "+money(calcPnl(p)))))return;
     try{
       await derivSellContract(p.contractId);
       showToast("✅ Real contract closing…",true);
