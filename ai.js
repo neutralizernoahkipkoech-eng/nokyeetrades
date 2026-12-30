@@ -62,7 +62,7 @@ function fmt(v){return typeof fmtFor==="function"?fmtFor(symbol,v):v.toFixed(5);
 function $(id){return document.getElementById(id);}
 function log(m){$("aiLog").innerHTML=new Date().toLocaleTimeString()+" - "+m+"<br>"+$("aiLog").innerHTML;}
 $("aiAuto").onclick=function(){auto=!auto;this.textContent="AUTO-TRADE: "+(auto?"ON":"OFF");this.className="aiBtn"+(auto?"":" off");log(auto?"Auto-trade enabled":"Auto-trade disabled");};
-window.applyAiMulti=function(){var a=window._aiMulti;if(!a)return;var stk=parseFloat(($("multiStake")||{}).value)||5;if(typeof setMultiplier==="function")setMultiplier(a.mult);if($("multiTp"))$("multiTp").value=(stk*2).toFixed(2);if($("multiSl"))$("multiSl").value=(stk*0.5).toFixed(2);if(typeof multiChanged==="function")multiChanged();log("Applied AI x"+a.mult+" TP $"+(stk*2).toFixed(2)+" SL $"+(stk*0.5).toFixed(2));};var _ab=$("aiApplyMulti");if(_ab)_ab.onclick=window.applyAiMulti;
+window.applyAiMulti=function(){var a=window._aiMulti;if(!a)return;var stk=parseFloat(($("multiStake")||{}).value)||5;if(typeof setMultiplier==="function")setMultiplier(a.mult);if($("multiTp"))$("multiTp").value=(stk*0.4).toFixed(2);if($("multiSl"))$("multiSl").value=(stk*0.25).toFixed(2);if(typeof multiChanged==="function")multiChanged();log("Applied AI x"+a.mult+" TP $"+(stk*0.4).toFixed(2)+" SL $"+(stk*0.25).toFixed(2));};var _ab=$("aiApplyMulti");if(_ab)_ab.onclick=window.applyAiMulti;
 $("aiKill").onclick=function(){auto=false;$("aiAuto").textContent="AUTO-TRADE: OFF";$("aiAuto").className="aiBtn off";log("Emergency stop pressed");};
 function analyze(){
  p.style.display=(typeof tradeType==="undefined"||tradeType==="mt5"||tradeType==="multi")?"":"none";var _am=$("aiApplyMulti");if(_am)_am.style.display=(typeof tradeType!=="undefined"&&tradeType==="multi")?"":"none";var _anchor=(typeof tradeType!=="undefined"&&tradeType==="multi")?$("multiPanel"):$("mt5TopBar");if(_anchor&&_anchor.parentNode&&p.previousElementSibling!==_anchor)_anchor.parentNode.insertBefore(p,_anchor.nextSibling);
@@ -134,11 +134,24 @@ window[dkey]=dir;
  $("aiMark").style.left="calc("+((score+100)/2)+"% - 2px)";
  var fig=$(dir<0?"topSellPrice":"topBuyPrice");
  $("aiEntry").textContent=(fig&&fig.textContent.trim()&&fig.textContent.trim()!=="-")?fig.textContent.trim():fmt(lastPrice);
- $("aiSL").textContent=dir?fmt(lastPrice-dir*atr*(_isM?2:1)):"-";
- $("aiTP").textContent=dir?fmt(lastPrice+dir*atr*(_isM?3:1.5)):"-";
+ $("aiSL").textContent=_isM?(dir?fmt(lastPrice-dir*atr*2):"-"):(granularity>=3600?(granularity/3600)+"h":(granularity/60)+"m");
+ $("aiTP").textContent=_isM?(dir?fmt(lastPrice+dir*atr*3):"-"):Math.max(0,granularity-(Math.floor(Date.now()/1000)%granularity))+"s";
  $("aiRSI").textContent=r.toFixed(0);
  $("aiTrend").textContent=_isM?(Math.abs(e21-e50)<atr*0.15?"SIDEWAYS":(e21>e50?"BULLISH":"BEARISH")):(Math.abs(e9-e21)<atr*0.15?"SIDEWAYS":(e9>e21?"BULLISH":"BEARISH"));
- $("aiRegime").textContent=(_isM?Math.abs(e21-e50):Math.abs(e9-e21))>atr*0.4?"TRENDING":"RANGING";
+ $("aiRegime").textContent=_isM?((atr/lastPrice*100).toFixed(3)+"%"):(Math.abs(e9-e21)>atr*0.4?"TRENDING":"RANGING");
+
+ var _ttl=document.querySelector(".aiTtl"),_sub=document.querySelector(".aiSub");
+ if(_ttl)_ttl.textContent=_isM?"NOKYEE AI - MULTIPLIER":"NOKYEE AI - TERMINAL";
+ if(_sub)_sub.textContent=_isM?"TREND ENGINE - NO EXPIRY":"EXPIRY ENGINE - CANDLE TIMING";
+ var _sc=document.querySelectorAll(".aiScale span");
+ if(_sc.length===3){_sc[0].textContent=_isM?"STRONG DOWN":"STRONG SELL";_sc[2].textContent=_isM?"STRONG UP":"STRONG BUY";}
+ var _lb=document.querySelectorAll(".aiCell span");
+ if(_lb.length===6){
+   _lb[1].textContent=_isM?"STOP LOSS":"EXPIRY";
+   _lb[2].textContent=_isM?"TAKE PROFIT":"CANDLE LEFT";
+   _lb[5].textContent=_isM?"VOLATILITY":"MARKET";
+ }
+ var _disc=document.querySelector(".aiDisc");if(_disc)_disc.style.display="none";
  $("aiReasons").innerHTML="";$("aiReasons").style.display="none";
 
  var openPos=(typeof positions!=="undefined"?positions:[]).filter(function(x){return x.open&&!x.digits&&((typeof tradeType!=="undefined"&&tradeType==="multi")?x.multi:!x.multi);});
