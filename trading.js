@@ -46,7 +46,7 @@ function isMarketOpen(id){
 }
 function marketBadge(id){id=id||symbol;if(!isMarketOpen(id))return "🔴 CLOSED • Opens Mon 01:00 EAT";if(/^R_/.test(id))return "🔢 Digits • 24/7 LIVE";return is24_7(id)?"🟢 24/7 LIVE":"🟢 LIVE • Weekday EAT";}
 function supportsDigits(id){id=id||symbol;return /^R_/.test(id)||id==="stpRNG"||/^JD/.test(id);}
-function supportsMultiplier(id){id=id||symbol;return is24_7(id)&&!/^R_/.test(id);}
+function supportsMultiplier(id){id=id||symbol;return !/^R_/.test(id)&&!supportsDigits(id);}
 function nairobiNow(){return new Date().toLocaleTimeString("en-GB",{timeZone:"Africa/Nairobi",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false});}
 function resubscribeAllTicks(){
   if(!ws||ws.readyState!==1)return;

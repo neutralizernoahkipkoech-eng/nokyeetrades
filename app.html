@@ -331,7 +331,7 @@ body{background:#070D1A!important}
 var mt5Screen=(localStorage.getItem('nokyeetrades_mt5_screen')||"charts"),tradeType=(["mt5","digits","multi"].indexOf(localStorage.getItem('nokyeetrades_trade_type'))>=0?localStorage.getItem('nokyeetrades_trade_type'):"mt5"),digitBarrier=5;function liveNow(){if(typeof isLive!=="undefined"&&isLive){window._everLive=true;return true;}return !!(window._everLive&&Date.now()<(window._switchingUntil||0));}
 function ttDigits(id){return /^R_/.test(id)||id==="stpRNG"||/^JD/.test(id);}
 function ttSynthetic(id){return /^R_/.test(id)||/^(BOOM|CRASH|JD)/.test(id)||id==="stpRNG";}
-function tt24(id){return !(id.indexOf("frx")===0||id.indexOf("OTC_")===0);}
+function tt24(id){return !/^R_/.test(id);}
 function ttOpen(id){
   if(tt24(id))return true;
   var n=new Date(),d=n.getUTCDay(),h=n.getUTCHours();
