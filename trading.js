@@ -361,8 +361,8 @@ function renderCopy(){
   var e=el("copyTraders");if(e)e.innerHTML=h;
 }
 function toggleCopy(){if(mode==="real"){showToast("Copy is Demo only for safety",false);return;}var t=nokyeeTrader;t.copying=!t.copying;renderCopy();if(t.copying){copyLogMsg("✅ Started copying <b>NOKYEE Official</b>");showToast("✅ Copying NOKYEE",true);setTimeout(function(){if(t.copying)doCopyTrade();},2000);}else{copyLogMsg("■ Stopped copying <b>NOKYEE</b>");showToast("Stopped copying NOKYEE",false);}}
-function doCopyTrade(){
-  var t=nokyeeTrader;if(!t.copying||mode!=="demo")return;
+async function doCopyTrade(){
+  var t=nokyeeTrader;if(!t.copying)return;
   if(!isMarketOpen()||/^R_/.test(symbol)){copyLogMsg("⏳ NOKYEE waiting — switch to Terminal market.");setTimeout(function(){if(t.copying)doCopyTrade();},30000);return;}
   var maxLoss=parseFloat(el("copyMaxLoss")?el("copyMaxLoss").value:10)||10;
   if(copyLossToday>=maxLoss){copyLogMsg("⚠️ Max daily loss reached. Copy paused.");t.copying=false;renderCopy();return;}
@@ -371,8 +371,16 @@ function doCopyTrade(){
   if(currentSignal!=="BUY"&&currentSignal!=="SELL"){copyLogMsg("⏳ NOKYEE waiting — AI: WAIT ("+currentConf+"%)");setTimeout(function(){if(t.copying)doCopyTrade();},15000);return;}
   var curCandle=candles.length?candles[candles.length-1].time:0;
   if(positions.some(function(p){return p.open&&p.copy==="NOKYEE"&&p.candleTime===curCandle;})){setTimeout(function(){if(t.copying)doCopyTrade();},15000);return;}
-  var dir=currentSignal;posId++;
-  positions.push({id:posId,dir:dir,symbol:symbol,entry:lastPrice,candleTime:curCandle,candleOpen:candles.length?candles[candles.length-1].open:lastPrice,stake:stake,mult:100,tp:10,sl:5,open:true,realized:0,copy:"NOKYEE"});
+  var dir=currentSignal;
+  if(mode==="real"){
+    if(stake<1){copyLogMsg("?? Real copy stake minimum $1. Copy paused.");t.copying=false;renderCopy();return;}
+    try{
+      var buy=await derivBuyContract({amount:stake,contract_type:dir==="BUY"?"MULTUP":"MULTDOWN",symbol:symbol,multiplier:100,take_profit:10,stop_loss:5});
+      posId++;positions.push({id:posId,dir:dir,symbol:symbol,entry:lastPrice,candleTime:curCandle,stake:stake,mult:100,tp:10,sl:5,open:true,real:true,multi:true,contractId:buy.contract_id,livePnl:0,copy:"NOKYEE",time:Date.now()});
+    }catch(e){copyLogMsg("? Deriv: "+e.message);setTimeout(function(){if(t.copying)doCopyTrade();},30000);return;}
+  }else{
+    posId++;positions.push({id:posId,dir:dir,symbol:symbol,entry:lastPrice,candleTime:curCandle,candleOpen:candles.length?candles[candles.length-1].open:lastPrice,stake:stake,mult:100,tp:10,sl:5,open:true,realized:0,copy:"NOKYEE"});
+  }
   copyLogMsg("👥 <b>NOKYEE</b> "+dir+" "+disp(symbol)+" $"+stake+" • AI "+currentConf+"%");
   showToast("👥 NOKYEE "+dir+" "+disp(symbol),true);
   renderPositions();updateBalanceDisplay();saveState();
@@ -642,7 +650,7 @@ async function closePosition(id){
   addTx("Close Trade",fl,p.dir+" "+disp(p.symbol)+(p.multi?" • Multiplier x"+p.mult:""));
   updateStats();renderPositions();updateBalanceDisplay();saveState();updateMultiLines();
 }
-function closeAllPositions(){var ids=positions.filter(function(p){return p.open;}).map(function(p){return p.id;});if(!ids.length){if(el("tradeMsg"))el("tradeMsg").textContent="No open positions.";return;}for(var i=0;i<ids.length;i++)closePosition(ids[i]);}
+async function closeAllPositions(){var ids=positions.filter(function(p){return p.open;}).map(function(p){return p.id;});if(!ids.length){if(el("tradeMsg"))el("tradeMsg").textContent="No open positions.";return;}for(var i=0;i<ids.length;i++)await closePosition(ids[i]);}
 loadState();
 weekdayWasOpen=isMarketOpen("frxEURUSD");
 if(demoBalance<100&&localStorage.getItem("nokyee_user")){demoBalance=10000;balance=10000;saveState();}
