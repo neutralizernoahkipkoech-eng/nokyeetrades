@@ -219,7 +219,7 @@ async function derivProposal(spec){
     basis:"stake",
     contract_type:spec.contract_type,
     currency:derivCurrency(window.derivSelectedAccount),
-    symbol:spec.symbol
+    underlying_symbol:spec.symbol
   };
   if(spec.duration){payload.duration=Number(spec.duration);payload.duration_unit=spec.duration_unit||"t";}
   if(spec.barrier!==undefined&&spec.barrier!==null)payload.barrier=String(spec.barrier);
