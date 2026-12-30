@@ -621,7 +621,7 @@ async function placeTrade(dir){if(!isLive||!navigator.onLine){alert("No connecti
   showToast("✅ "+(isMulti?(dir==="BUY"?"UP":"DOWN"):dir)+" "+disp(symbol)+" x"+mult+" — $"+stake,true);
   renderPositions();updateBalanceDisplay();saveState();updateMultiLines();
 }
-async async function closePosition(id){
+async function closePosition(id){
   var p=null;
   for(var i=0;i<positions.length;i++)if(positions[i].id===id&&positions[i].open)p=positions[i];
   if(!p)return;
