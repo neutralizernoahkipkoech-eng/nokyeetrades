@@ -431,10 +431,8 @@ function onCandleClose(closed){
   for(var i=0;i<positions.length;i++){
     var p=positions[i];if(!p.open||p.real||p.symbol!==symbol||p.multi)continue;
     if(p.candleTime&&p.candleTime!==closed.time)continue;
-    var won=(p.dir==="BUY"&&up)||(p.dir==="SELL"&&!up);
-    var move=Math.abs(closed.close-closed.open)/closed.open;
-    var pnl=won?p.stake*move*p.mult*0.5:-p.stake*move*p.mult*0.5;
-    pnl=Math.max(-p.stake*0.5,Math.min(p.stake*0.5,pnl));
+    var won=(p.dir==="BUY"&&closed.close>p.entry)||(p.dir==="SELL"&&closed.close<p.entry);
+    var pnl=won?p.stake*0.95:-p.stake;
     p.realized=(p.realized||0)+pnl;p.open=false;balance+=pnl;if(mode==="demo")demoBalance=balance;totalRealized+=pnl;if(won)totalWins++;else totalLosses++;
     addTx((won?"Trade Win":"Trade Loss"),pnl,p.dir+" "+disp(p.symbol)+(p.copy?" • Copy NOKYEE":""));
     if(p.copy==="NOKYEE"){nokyeeTrader.pnl+=pnl;if(won)nokyeeTrader.wins++;else nokyeeTrader.losses++;if(pnl<0)copyLossToday+=Math.abs(pnl);copyLogMsg((won?"✅ WIN":"❌ LOSS")+" <b>NOKYEE</b> "+p.dir+" "+(pnl>=0?"+":"")+money(pnl));renderCopy();}
@@ -556,6 +554,7 @@ function calcPnl(p){
   if(p.real)return Number(p.livePnl||0);
   var cur=(p.symbol===symbol)?lastPrice:getPriceFor(p.symbol);
   var move=(p.dir==="BUY")?(cur-p.entry):(p.entry-cur);
+  if(!p.multi)return move>0?p.stake*0.95:(move<0?-p.stake:0);
   return Math.max(-p.stake,(move/p.entry)*p.stake*p.mult);
 }
 function updateBalanceDisplay(){
