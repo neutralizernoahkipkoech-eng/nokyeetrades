@@ -112,6 +112,12 @@ if(isMulti){
   else if(r<=28)add(20,"RSI oversold "+r.toFixed(0)+", bounce for expiry");
   else add(r>=50?10:-10,"RSI at "+r.toFixed(0));
 }
+
+if(!isMulti){
+  if(Math.abs(e9-e21)<=atr*0.4)score*=0.6;
+  if(score>0&&r>=70)score*=0.7;
+  if(score<0&&r<=30)score*=0.7;
+}
 var alpha=isMulti?0.10:0.25;
 var key=(isMulti?"_aiSmoothM_":"_aiSmoothT_")+(typeof symbol!=="undefined"?symbol:"");
 window[key]=(typeof window[key]==="number")?window[key]*(1-alpha)+score*alpha:score;
