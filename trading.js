@@ -555,7 +555,7 @@ function calcPnl(p){
   if(p.real)return Number(p.livePnl||0);
   var cur=(p.symbol===symbol)?lastPrice:getPriceFor(p.symbol);
   var move=(p.dir==="BUY")?(cur-p.entry):(p.entry-cur);
-  if(!p.multi)return move>0?p.stake*0.95:(move<0?-p.stake:0);
+  if(p.digits)return move>0?p.stake*0.95:(move<0?-p.stake:0);
   return Math.max(-p.stake,(move/p.entry)*p.stake*p.mult);
 }
 function updateBalanceDisplay(){
@@ -570,7 +570,7 @@ function renderPositions(){var box=el("positions");var open=positions.filter(fun
 function checkMultiTpSl(){
   var changed=false;
   positions.slice().forEach(function(p){
-    if(!p.open||p.real||!p.multi)return;
+    if(!p.open||p.real||p.digits)return;
     var pnl=calcPnl(p);
     if((p.tp>0&&pnl>=p.tp)||(p.sl>0&&pnl<=-p.sl)){
       closePosition(p.id);
@@ -635,8 +635,8 @@ async function closePosition(id){
     return;
   }
   var fl=calcPnl(p);
-  if(p.multi&&p.tp>0)fl=Math.min(fl,p.tp);
-  if(p.multi&&p.sl>0)fl=Math.max(fl,-p.sl);
+  if(p.tp>0)fl=Math.min(fl,p.tp);
+  if(p.sl>0)fl=Math.max(fl,-p.sl);
   p.open=false;balance+=fl;if(mode==="demo")demoBalance=balance;totalRealized+=fl;
   if(fl>=0)totalWins++;else totalLosses++;
   addTx("Close Trade",fl,p.dir+" "+disp(p.symbol)+(p.multi?" • Multiplier x"+p.mult:""));
