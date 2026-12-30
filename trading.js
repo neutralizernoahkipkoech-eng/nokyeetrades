@@ -591,7 +591,7 @@ async function placeTrade(dir){if(!isLive||!navigator.onLine){alert("No connecti
   if(balance<=0){showToast("Balance $0 — Reset Demo / Deposit",false);return;}
   if(stake>balance){showToast("Stake > balance "+money(balance),false);return;}
   var mult=parseInt(el("multiplier").value,10)||100,tp=parseFloat(el(_isM?"multiTp":"tp").value)||0,sl=parseFloat(el(_isM?"multiSl":"sl").value)||0;
-  if(stake<1)stake=1;
+  
   var isMulti=typeof tradeType!=="undefined"&&tradeType==="multi";
   if(mode==="real"){
     var label=isMulti?(dir==="BUY"?"UP":"DOWN"):(dir==="BUY"?"RISE":"FALL");
