@@ -515,7 +515,7 @@ function renderMt5Trade(){
     var pnl=calcPnl(p),col=pnl>=0?"#00D68F":"#FF5C6C";
     var label=p.digits?p.dir:p.multi?(p.dir==="BUY"?"UP":"DOWN"):(p.dir==="BUY"?"buy":"sell");
     var kind=p.digits?"Digits":p.multi?"Multiplier x"+p.mult:"Terminal";
-    return '<div class="mt5Pos'+((p.dir==="SELL"||p.dir==="UNDER")?" sell":"")+'"><div class="mt5PosTop"><div><b>'+(p.real?"🔴 REAL ":"")+disp(p.symbol)+', '+label+' $'+p.stake+'</b><br><small>'+kind+' • '+fmtFor(p.symbol,p.entry)+' → '+fmtFor(p.symbol,p.currentSpot||getPriceFor(p.symbol))+(p.copy?" • Copy NOKYEE":"")+(p.contractId?" • Contract "+p.contractId:"")+'</small><br><small>TP $'+(p.tp||0)+' • SL $'+(p.sl||0)+'</small></div>'
+    return '<div class="mt5Pos'+((p.dir==="SELL"||p.dir==="UNDER")?" sell":"")+'"><div class="mt5PosTop"><div><b>'+(p.real?"🔴 REAL ":"")+disp(p.symbol)+', '+label+' $'+p.stake+'</b><br><small>'+kind+' • '+fmtFor(p.symbol,p.entry)+' → '+fmtFor(p.symbol,p.currentSpot||getPriceFor(p.symbol))+(p.copy?" • Copy NOKYEE":"")+(p.contractId?" • Contract "+p.contractId:"")+'</small><br><small>'+(p.multi?('TP $'+(p.tp||0)+' • SL $'+(p.sl||0)+'</small></div>'
       +'<div class="mt5Profit" style="color:'+col+'">'+(pnl>=0?"+":"")+pnl.toFixed(2)+'</div></div>'
       +'<button class="btn red smallBtn" style="margin-top:10px" onclick="closePosition('+p.id+');setTimeout(renderMt5Trade,600)">Close Position</button></div>';
   }).join("");
