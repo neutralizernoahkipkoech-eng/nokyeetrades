@@ -676,3 +676,24 @@ if(demoBalance<100&&localStorage.getItem("nokyee_user")){demoBalance=10000;balan
 if(userName==="Guest"||!localStorage.getItem("nokyee_user")){showGate();}else{hideGate();}
 document.querySelectorAll("#tfBar button").forEach(function(b){b.classList.toggle("active",parseInt(b.dataset.tf,10)===granularity);});renderMarkets();renderCopy();buildHistory();startFallback();connectWS();renderPositions();updateStats();updateBalanceDisplay();updateRisk();updateCountdown();renderWallet();
 setTimeout(fitChart,300);
+
+// Offline guard
+(function(){
+  var b=document.createElement("div");
+  b.id="offlineBanner";
+  b.textContent="No connection - trading paused. Prices are not live.";
+  b.style.cssText="display:none;position:fixed;top:0;left:0;right:0;z-index:99999;background:#c0392b;color:#fff;text-align:center;padding:10px;font-size:14px;font-weight:600";
+  document.body.appendChild(b);
+  function upd(){
+    var off=!navigator.onLine;
+    b.style.display=off?"block":"none";
+    document.querySelectorAll("button").forEach(function(btn){
+      var t=(btn.textContent||"").trim().toUpperCase();
+      if(t==="BUY"||t==="SELL"){btn.disabled=off;btn.style.opacity=off?"0.4":"";}
+    });
+    if(!off&&typeof syncRealPositions==="function")syncRealPositions();
+  }
+  window.addEventListener("offline",upd);
+  window.addEventListener("online",upd);
+  setInterval(upd,1000);upd();
+})();
