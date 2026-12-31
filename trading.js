@@ -697,3 +697,21 @@ setTimeout(fitChart,300);
   window.addEventListener("online",upd);
   setInterval(upd,1000);upd();
 })();
+
+// Steady balance bar: figures update, layout does not move
+(function(){
+  var st=document.createElement("style");
+  st.textContent=".steadyBalance{font-variant-numeric:tabular-nums!important;white-space:nowrap!important;flex:0 0 auto!important;min-width:175px!important}.steadyBalance *{font-variant-numeric:tabular-nums!important;white-space:nowrap!important}";
+  document.head.appendChild(st);
+  function fix(){
+    document.querySelectorAll("div,span").forEach(function(el){
+      if(el.dataset.steadyBalance)return;
+      var t=el.textContent||"";
+      if(t.indexOf("P/L")!==-1&&t.indexOf("$")!==-1&&t.length<60){
+        el.dataset.steadyBalance="1";
+        el.classList.add("steadyBalance");
+      }
+    });
+  }
+  setInterval(fix,1000);fix();
+})();
